@@ -60,7 +60,7 @@ export async function sendContact(value: Record<string, unknown>): Promise<strin
   if (typeof data.reference !== 'string') throw new Error('Réponse inattendue. Réessaie.')
   return data.reference
 }
-export async function listContactMessages(page = 1, status = '') {
+export async function listContactMessages(page = 1, status = '', directoryOnly = false) {
   await useAuthStore().requireAdmin()
   let q = supabase
     .from('contact_messages')
@@ -69,6 +69,7 @@ export async function listContactMessages(page = 1, status = '') {
       { count: 'exact' },
     )
   if (status) q = q.eq('status', status)
+  if (directoryOnly) q = q.eq('subject', 'Souscription à l’annuaire')
   const { data, error, count } = await q
     .order('created_at', { ascending: false })
     .order('id')

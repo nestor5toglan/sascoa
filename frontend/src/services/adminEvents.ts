@@ -6,7 +6,7 @@ import { ADMIN_PAGE_SIZE } from './adminCatalog'
 import type { AdminEvent, EventInput, PublicationStatus } from '../types/admin'
 import type { PageResult } from '../types/public'
 const FIELDS =
-  'id,title,slug,description,event_type,starts_at,ends_at,timezone,location,cover_image_path,program_text,program_pdf_path,speakers,registrations_open,registration_deadline,is_demo,status,updated_at'
+  'id,title,slug,description,event_type,starts_at,ends_at,timezone,location,cover_image_path,program_text,program_pdf_path,objectives,impacts,media_body,partner_name,announce_on_salon,speakers,registrations_open,registration_deadline,is_demo,status,updated_at'
 export async function listAdminEvents(
   page = 1,
   search = '',
@@ -35,6 +35,11 @@ export async function saveEvent(
   await useAuthStore().requireAdmin()
   const payload = {
     title: input.title.trim(),
+    objectives: input.objectives || '',
+    impacts: input.impacts || '',
+    media_body: input.media_body || '',
+    partner_name: input.partner_name?.trim() || '',
+    announce_on_salon: Boolean(input.announce_on_salon),
     slug: input.slug,
     description: input.description.trim(),
     event_type: input.event_type,

@@ -38,7 +38,7 @@ const parentChoices = computed(() => {
 function parentLabel(id?: string | null) {
   return id
     ? allChoices.value.find((option) => option.id === id)?.label || 'Parent indisponible'
-    : 'Catégorie principale'
+    : 'Domaine'
 }
 const baseline = ref('')
 const dirty = computed(() => showEditor.value && JSON.stringify(form) !== baseline.value)
@@ -53,14 +53,14 @@ function changePage(value: number) {
   page.value = value
   void load()
 }
-async function open(record?: AdminSector) {
+async function open(record?: AdminSector, parent?: string) {
   if (!confirmDiscard()) return
   editing.value = record ?? null
   Object.assign(form, {
     name: record?.name ?? '',
     slug: record?.slug ?? '',
     description: record?.description ?? '',
-    parent_id: record?.parent_id ?? null,
+    parent_id: record?.parent_id ?? parent ?? null,
   })
   baseline.value = JSON.stringify(form)
   showEditor.value = true
@@ -91,7 +91,7 @@ async function save() {
       parent_id: result.parent_id ?? null,
     })
     baseline.value = JSON.stringify(form)
-    success.value = 'Secteur enregistré.'
+    success.value = 'Domaine ou catégorie enregistré.'
     await Promise.all([load(), loadOptions()])
   } catch (cause) {
     error.value = adminError(cause)
@@ -107,20 +107,20 @@ onMounted(() => {
 <template>
   <header class="admin-page-heading">
     <p class="eyebrow">Organiser l’annuaire</p>
-    <h2>Secteurs d’activité</h2>
+    <h2>Domaines et Catégories</h2>
     <p>Des catégories claires pour orienter les visiteurs.</p>
     <button type="button" class="button" :disabled="saving || auth.busy" @click="open()">
-      Ajouter un secteur +
+      Ajouter un domaine ou une catégorie +
     </button>
   </header>
   <form
     class="admin-toolbar"
     role="search"
-    aria-label="Rechercher un secteur"
+    aria-label="Rechercher un domaine ou une catégorie"
     @submit.prevent="filter"
   >
     <div class="field">
-      <label for="sector-search">Nom du secteur</label
+      <label for="sector-search">Nom du domaine ou de la catégorie</label
       ><input
         id="sector-search"
         v-model="search"
@@ -138,14 +138,14 @@ onMounted(() => {
   </button>
 
   <p v-if="!records.error.value && !records.loading.value" class="admin-count" role="status">
-    {{ records.data.value.count }} secteur(s)
+    {{ records.data.value.count }} domaine(s) et catégorie(s)
   </p>
   <ResultState
     :loading="records.loading.value"
     :error="records.error.value"
     :empty="records.data.value.items.length === 0"
-    empty-title="Aucun secteur pour cette sélection"
-    empty-text="Ajoute un secteur ou modifie ta recherche."
+    empty-title="Aucun domaine ou catégorie pour cette sélection"
+    empty-text="Ajoute un domaine ou une catégorie ou modifie ta recherche."
     @retry="load"
   />
   <div
@@ -154,12 +154,12 @@ onMounted(() => {
   >
     <table class="admin-table">
       <caption class="sr-only">
-        Secteurs d’activité
+        Domaines et Catégories
       </caption>
       <thead>
         <tr>
-          <th scope="col">Secteur</th>
-          <th scope="col">Catégorie parente</th>
+          <th scope="col">Domaine ou catégorie</th>
+          <th scope="col">Domaine ou catégorie parente</th>
           <th scope="col">Identifiant</th>
           <th scope="col">Action</th>
         </tr>
@@ -172,6 +172,14 @@ onMounted(() => {
           <td>
             <button type="button" class="text-link" :disabled="saving" @click="open(record)">
               Modifier<span class="sr-only"> {{ record.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="text-link"
+              :disabled="saving"
+              @click="open(undefined, record.id)"
+            >
+              Ajouter une sous-catégorie<span class="sr-only"> à {{ record.name }}</span>
             </button>
           </td>
         </tr>
@@ -194,7 +202,9 @@ onMounted(() => {
   />
   <section v-if="showEditor" class="admin-panel admin-editor" aria-labelledby="sector-editor-title">
     <div class="admin-editor-heading">
-      <h3 id="sector-editor-title">{{ editing ? 'Modifier le secteur' : 'Nouveau secteur' }}</h3>
+      <h3 id="sector-editor-title">
+        {{ editing ? 'Modifier le domaine ou la catégorie' : 'Nouveau domaine ou catégorie' }}
+      </h3>
       <span v-if="dirty" class="admin-unsaved">Non enregistré</span>
     </div>
     <p v-if="error" role="alert" class="admin-alert">{{ error }}</p>
@@ -224,20 +234,20 @@ onMounted(() => {
           </div>
         </div>
         <div class="field">
-          <label for="sector-parent">Catégorie parente</label>
+          <label for="sector-parent">Domaine ou catégorie parente</label>
           <select
             id="sector-parent"
             v-model="form.parent_id"
             :disabled="options.loading.value || Boolean(options.error.value)"
           >
-            <option :value="null">Aucune : catégorie principale</option>
+            <option :value="null">Aucun : domaine racine</option>
             <option v-for="option in parentChoices" :key="option.id" :value="option.id">
               {{ option.label }}
             </option>
           </select>
           <p class="muted">
-            Choisissez la catégorie dont ce secteur dépend, ou laissez-le à la racine. Ses propres
-            enfants le suivront lors d’un déplacement.
+            Choisissez un domaine ou une catégorie parente. Sans parent, cet élément est un domaine.
+            Ses propres enfants le suivront lors d’un déplacement.
           </p>
           <p v-if="options.error.value" class="admin-alert" role="alert">
             Impossible de charger l’arbre.
@@ -260,7 +270,7 @@ onMounted(() => {
             class="button"
             :disabled="options.loading.value || Boolean(options.error.value)"
           >
-            {{ saving ? 'Enregistrement…' : 'Enregistrer le secteur' }}</button
+            {{ saving ? 'Enregistrement…' : 'Enregistrer' }}</button
           ><button type="button" class="button button-outline" @click="cancel">
             Fermer l’éditeur
           </button>

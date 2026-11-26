@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { getPublicEditorial } from '../services/editorial'
+import SascoaPresentation from '../components/SascoaPresentation.vue'
 import AfricaGlobe from '../components/AfricaGlobe.vue'
 import '../assets/lot38.css'
 import { onMounted } from 'vue'
@@ -10,11 +12,13 @@ import type { PageResult, Partner, SalonEvent } from '../types/public'
 import EventCard from '../components/EventCard.vue'
 import ResultState from '../components/ui/ResultState.vue'
 const router = useRouter()
+const presentation = useRemote<Awaited<ReturnType<typeof getPublicEditorial>>>(null)
 const events = useRemote<PageResult<SalonEvent>>({ items: [], count: 0 })
 const partners = useRemote<Partner[]>([])
 const loadEvents = () => events.run(() => getEvents(1, 'upcoming', '', 3))
 const loadPartners = () => partners.run(getPartners)
 onMounted(() => {
+  void presentation.run(() => getPublicEditorial('a-propos'))
   void loadEvents()
   void loadPartners()
 })
@@ -30,9 +34,9 @@ onMounted(() => {
         ><span class="title-dot">.</span>
       </h1>
       <p class="hero-lead">
-  SASCOA réunit les entreprises, les administrations, les experts et les porteurs de projets
-  autour d’un salon professionnel et d’un annuaire des services en Afrique.
-</p>
+        SASCOA réunit les entreprises, les administrations, les experts et les porteurs de projets
+        autour d’un salon professionnel et d’un annuaire des services en Afrique.
+      </p>
       <div class="hero-actions">
         <RouterLink to="/salon/" class="button"
           >Découvrir le salon <span aria-hidden="true">↗</span></RouterLink
@@ -40,9 +44,7 @@ onMounted(() => {
           >Explorer l’annuaire <span aria-hidden="true">→</span></RouterLink
         >
       </div>
-      <RouterLink
-        :to="{ path: '/contact/', query: { demande: 'annuaire' } }"
-        class="button button-outline directory-subscribe"
+      <RouterLink to="/souscrire-annuaire/" class="button button-outline directory-subscribe"
         >Souscrire à l’annuaire ↗</RouterLink
       >
       <div class="hero-bottom">
@@ -61,6 +63,7 @@ onMounted(() => {
       </div>
     </div>
   </section>
+  <SascoaPresentation v-if="presentation.data.value?.body" :body="presentation.data.value.body" />
   <div class="ribbon" aria-label="Les acteurs SASCOA">
     <div class="container">
       <span>Administrations</span><b aria-hidden="true">✳</b><span>Entreprises</span
@@ -116,7 +119,7 @@ onMounted(() => {
           <p class="eyebrow">À l’agenda</p>
           <h2>Les prochains <em>rendez-vous</em></h2>
         </div>
-        <RouterLink to="/salons" class="text-link">Tout l’agenda ↗</RouterLink>
+        <RouterLink to="/salons" class="text-link">Autres événements ↗</RouterLink>
       </div>
       <ResultState
         :loading="events.loading.value"

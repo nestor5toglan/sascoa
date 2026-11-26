@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { sectorTree } from '../lib/sectorTree'
+import DomainBrowser from '../components/DomainBrowser.vue'
+import AdvertisingSlot from '../components/AdvertisingSlot.vue'
 import PageArtwork from '../components/PageArtwork.vue'
 import RichContent from '../components/ui/RichContent.vue'
 import { plainText } from '../lib/richText'
@@ -26,7 +27,6 @@ const page = ref(1)
 const selected = ref<Company | null>(null)
 const results = useRemote<PageResult<Company>>({ items: [], count: 0 })
 const sectors = useRemote<Sector[]>([])
-const sectorChoices = computed(() => sectorTree(sectors.data.value))
 const hasFilter = computed(() => Boolean(appliedText.value || appliedSector.value))
 const load = () =>
   results.run(() => getCompanies(page.value, appliedText.value, appliedSector.value))
@@ -80,26 +80,23 @@ onMounted(() => {
           placeholder="Ex. conseil, numérique…"
         />
       </div>
-      <div class="field">
-        <label for="company-sector">Secteur d’activité</label
-        ><select
-          id="company-sector"
-          v-model="sectorId"
-          :disabled="sectors.loading.value || Boolean(sectors.error.value)"
-        >
-          <option value="">Tous les secteurs</option>
-          <option v-for="sector in sectorChoices" :key="sector.id" :value="sector.id">
-            {{ sector.label }}
-          </option>
-        </select>
-      </div>
+    <DomainBrowser
+      v-model="sectorId"
+      :nodes="sectors.data.value"
+      :disabled="sectors.loading.value || Boolean(sectors.error.value)"
+      @select="search"
+    />
       <button class="button" type="submit" :disabled="results.loading.value">
         Rechercher <span aria-hidden="true">↗</span>
       </button>
     </form>
-    <p class="muted">Choisir une catégorie inclut aussi tous ses sous-secteurs.</p>
+    <AdvertisingSlot placement="directory-search" />
+    <div class="directory-cta">
+      <RouterLink to="/souscrire-annuaire/" class="button">Souscrire à l’annuaire ↗</RouterLink>
+      <RouterLink to="/evenements/" class="button button-outline">Consulter l’agenda ↗</RouterLink>
+    </div>
     <p v-if="sectors.error.value" class="inline-error" role="alert">
-      Les secteurs n’ont pas pu être chargés.
+      Les domaines et catégories n’ont pas pu être chargés.
       <button type="button" class="text-link" @click="sectors.run(getSectors)">Réessayer</button>
     </p>
     <div id="directory-results" class="results-top">
@@ -119,7 +116,7 @@ onMounted(() => {
       :empty-title="hasFilter ? 'Aucun résultat pour cette recherche' : 'L’annuaire se prépare'"
       :empty-text="
         hasFilter
-          ? 'Essayez un autre mot-clé ou élargissez le secteur.'
+          ? 'Essayez un autre mot-clé ou élargissez le domaine ou la catégorie.'
           : 'Les premières fiches apparaîtront dès leur publication par l’organisation.'
       "
       @retry="load"

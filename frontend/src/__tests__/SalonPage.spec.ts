@@ -2,9 +2,10 @@ import { beforeAll, beforeEach, afterEach, describe, it, expect, vi } from 'vite
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
-const api = vi.hoisted(() => ({ getEvents: vi.fn(), getEvent: vi.fn(), getPreregConfig: vi.fn() }))
+const api = vi.hoisted(() => ({ getEvents: vi.fn(), getEvent: vi.fn(), getPreregConfig: vi.fn(), getPartnerAnnouncements: vi.fn(async () => []) }))
 vi.mock('../services/publicCatalog', () => ({ ...api, PAGE_SIZE: 9 }))
 vi.mock('../services/preregistration', () => api)
+vi.mock('../services/applications', () => ({ getApplicationConfig: vi.fn(async (program: string) => ({ program, event_id: '00000000-0000-4000-8000-000000000001' })) }))
 vi.mock('../lib/supabase', () => ({
   supabase: {
     storage: {
@@ -101,12 +102,12 @@ describe('Page Salon et navigation lot 43', () => {
     expect(router.currentRoute.value.path).toBe('/salon/')
     expect(router.currentRoute.value.query.evenement).toBe(salon.id)
   })
-  it('affiche un état vide et conserve les accès aux programmes', async () => {
+  it('masque les programmes quand aucun salon n’est affiché', async () => {
     api.getEvents.mockResolvedValue({ items: [], count: 0 })
     const { wrapper } = await render(SalonView)
     expect(wrapper.text()).toContain('Le prochain salon se prépare')
     expect(wrapper.find('.salon-feature').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Business Pitch')
+    expect(wrapper.text()).not.toContain('Business Pitch')
   })
   it('ouvre le formulaire global uniquement pour le salon configuré', async () => {
     api.getPreregConfig.mockResolvedValue({ event_id: salon.id })
@@ -126,7 +127,8 @@ describe('Page Salon et navigation lot 43', () => {
     const button = wrapper.get('.submenu-toggle')
     await button.trigger('click')
     expect(button.attributes('aria-expanded')).toBe('true')
-    expect(wrapper.get('#events-submenu').text()).toContain('Hackathon')
+    expect(wrapper.get('#events-submenu').text()).toContain('Rencontres professionnelles')
+    expect(wrapper.get('#events-submenu').text()).toContain('Séminaires de formation')
     await wrapper.get('.nav-events').trigger('keydown', { key: 'Escape' })
     expect(button.attributes('aria-expanded')).toBe('false')
     await button.trigger('click')

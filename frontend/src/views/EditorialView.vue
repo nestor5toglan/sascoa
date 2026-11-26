@@ -71,7 +71,7 @@ onMounted(load)
       :program="slug"
     />
     <div class="editorial-related">
-      <RouterLink to="/salons" class="button button-outline">Consulter les événements ↗</RouterLink
+      <RouterLink to="/evenements/" class="button button-outline">Consulter l’agenda ↗</RouterLink
       ><RouterLink
         v-if="slug === 'pitch' || slug === 'hackathon'"
         :to="slug === 'pitch' ? '/hackathon/' : '/pitch/'"

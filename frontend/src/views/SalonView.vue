@@ -13,6 +13,8 @@ import RichContent from '../components/ui/RichContent.vue'
 import DocumentLink from '../components/ui/DocumentLink.vue'
 import PaginationBar from '../components/ui/PaginationBar.vue'
 import ResultState from '../components/ui/ResultState.vue'
+import SalonPrograms from '../components/SalonPrograms.vue'
+import PartnerEventAnnouncement from '../components/PartnerEventAnnouncement.vue'
 import SalonExhibitors from '../components/SalonExhibitors.vue'
 const route = useRoute(),
   router = useRouter()
@@ -62,6 +64,10 @@ function select(id: string) {
 function goToProgram() {
   document.getElementById('salon-programme')?.scrollIntoView({ behavior: 'smooth' })
 }
+function showArchives() {
+  period.value = 'all'
+  void changeFilter()
+}
 function preregister() {
   window.dispatchEvent(new Event('sascoa:open-preregistration'))
 }
@@ -90,7 +96,7 @@ onMounted(() => {
     <PageArtwork v-else variant="salons" />
   </section>
   <section class="container section-bottom salon-page">
-    <form class="salon-filter" @submit.prevent="changeFilter">
+    <form v-if="period !== 'upcoming'" class="salon-filter" @submit.prevent="changeFilter">
       <label for="salon-period">Éditions du salon</label>
       <select id="salon-period" v-model="period">
         <option value="upcoming">En cours et à venir</option>
@@ -99,6 +105,9 @@ onMounted(() => {
       </select>
       <button class="button button-outline" :disabled="remote.loading.value">Afficher</button>
     </form>
+    <button v-if="period === 'upcoming'" class="text-link" type="button" @click="showArchives">
+      Consulter les éditions du salon
+    </button>
     <ResultState
       :loading="remote.loading.value"
       :error="remote.error.value"
@@ -146,8 +155,16 @@ onMounted(() => {
         </div>
       </article>
       <section class="salon-section" aria-label="Présentation du salon">
-        <h2>À propos du salon</h2>
+        <h2>Présentation du salon</h2>
         <RichContent :value="selected.description" />
+      </section>
+      <section v-if="selected.objectives" class="salon-section">
+        <h2>Les objectifs</h2>
+        <RichContent :value="selected.objectives" />
+      </section>
+      <section v-if="selected.impacts" class="salon-section">
+        <h2>Les impacts attendus</h2>
+        <RichContent :value="selected.impacts" />
       </section>
       <section id="salon-programme" class="salon-section">
         <p class="eyebrow">Préparer votre venue</p>
@@ -167,32 +184,11 @@ onMounted(() => {
       </section>
       <SalonExhibitors :key="selected.id" :event-id="selected.id" />
     </template>
-    <section class="salon-programs salon-section" aria-label="Pitch et Hackathon">
-      <div>
-        <p class="eyebrow">Des idées à l’action</p>
-        <h2>Pitch & Hackathon</h2>
-        <p>
-          Découvrez ces deux programmes et leurs modalités. Les sessions et les candidatures sont
-          annoncées sur leurs pages lorsqu’elles sont ouvertes par l’organisation.
-        </p>
-      </div>
-      <div class="salon-program-grid">
-        <RouterLink to="/pitch/" class="salon-program-card"
-          ><span class="eyebrow">Présenter · Convaincre</span>
-          <h3>Business Pitch ↗</h3>
-          <p>
-            Découvrez le programme et présentez votre projet lors d’un appel à candidatures.
-          </p></RouterLink
-        >
-        <RouterLink to="/hackathon/" class="salon-program-card"
-          ><span class="eyebrow">Imaginer · Construire</span>
-          <h3>Hackathon ↗</h3>
-          <p>
-            Découvrez les défis et les modalités de participation, seul ou en équipe.
-          </p></RouterLink
-        >
-      </div>
-    </section>
+    <SalonPrograms
+      v-if="selected && !remote.loading.value && !remote.error.value"
+      :event-id="selected.id"
+    />
+    <PartnerEventAnnouncement />
     <section
       v-if="!remote.loading.value && !remote.error.value && remote.data.value.list.items.length"
       class="salon-section"
@@ -216,6 +212,13 @@ onMounted(() => {
         :busy="remote.loading.value"
         @change="changePage"
       />
+    </section>
+    <section
+      v-if="selected?.media_body && !remote.loading.value && !remote.error.value"
+      class="salon-section"
+    >
+      <h2>La médiathèque du salon</h2>
+      <RichContent :value="selected.media_body" />
     </section>
   </section>
 </template>

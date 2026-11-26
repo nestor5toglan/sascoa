@@ -8,6 +8,8 @@ import './assets/lot41.css'
 import './assets/lot42.css'
 import './assets/lot43.css'
 import './assets/lot44.css'
+import './assets/lot46.css'
+import AdvertisingSlot from './components/AdvertisingSlot.vue'
 import { nextTick, ref, watch } from 'vue'
 import { useSiteMotion } from './composables/useSiteMotion'
 import { useRoute } from 'vue-router'
@@ -28,7 +30,11 @@ watch(
 <template>
   <div ref="siteRoot">
     <SiteHeader />
-    <main id="page-main" tabindex="-1"><RouterView /></main>
+    <main id="page-main" tabindex="-1">
+      <div v-if="!route.path.startsWith('/administration')" class="container"><AdvertisingSlot placement="page-top" /></div>
+      <RouterView />
+      <div v-if="!route.path.startsWith('/administration')" class="container"><AdvertisingSlot placement="page-bottom" /></div>
+    </main>
     <SiteFooter /><SalonPreregistration />
   </div>
 </template>

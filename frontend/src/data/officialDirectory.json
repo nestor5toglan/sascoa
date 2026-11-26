@@ -1,0 +1,1113 @@
+[
+  {
+    "name": "ADMINISTRATION PUBLIQUE",
+    "categories": [
+      {
+        "name": "Services publics",
+        "children": [
+          "sécurité sociale",
+          "documentation",
+          "justice",
+          "ordre et sécurité"
+        ]
+      },
+      {
+        "name": "Services d’infrastructure",
+        "children": [
+          "éducation",
+          "santé",
+          "eau",
+          "électricité",
+          "téléphonie"
+        ]
+      },
+      {
+        "name": "Institutions et Agences indépendantes",
+        "children": []
+      },
+      {
+        "name": "Douanes",
+        "children": []
+      },
+      {
+        "name": "Impôts",
+        "children": []
+      },
+      {
+        "name": "Services de sécurité",
+        "children": []
+      },
+      {
+        "name": "Organismes de régulation",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "AIDE HUMANITAIRE ET SOCIALE",
+    "categories": [
+      {
+        "name": "Gestion de crise",
+        "children": []
+      },
+      {
+        "name": "Assistance aux populations pauvres et vulnérables",
+        "children": []
+      },
+      {
+        "name": "Protection civile",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "AGRICULTURE",
+    "categories": [
+      {
+        "name": "Appui Technique",
+        "children": []
+      },
+      {
+        "name": "Bureaux d’études/ Contrôle en Agriculture",
+        "children": []
+      },
+      {
+        "name": "Ingénierie agricole",
+        "children": []
+      },
+      {
+        "name": "Services de mécanisation agricole",
+        "children": []
+      },
+      {
+        "name": "Services d’irrigation et gestion de l’eau",
+        "children": []
+      },
+      {
+        "name": "Conservation post-récolte & gestion de stocks",
+        "children": []
+      },
+      {
+        "name": "Accompagnement à la transformation locale",
+        "children": []
+      },
+      {
+        "name": "Conception de fermes agricoles / agropoles",
+        "children": []
+      },
+      {
+        "name": "Formation en agriculture",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ARCHITECTURE",
+    "categories": [
+      {
+        "name": "Ingénierie architecturale",
+        "children": []
+      },
+      {
+        "name": "Design urbain",
+        "children": []
+      },
+      {
+        "name": "Restauration du patrimoine",
+        "children": []
+      },
+      {
+        "name": "Bureaux d’études techniques",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ASSURANCES",
+    "categories": [
+      {
+        "name": "Assurances Vie",
+        "children": []
+      },
+      {
+        "name": "Assurances Non-Vie (IARD)",
+        "children": []
+      },
+      {
+        "name": "Assurances crédit",
+        "children": []
+      },
+      {
+        "name": "Actuariat",
+        "children": []
+      },
+      {
+        "name": "Courtage",
+        "children": []
+      },
+      {
+        "name": "Sécurité sociale",
+        "children": []
+      },
+      {
+        "name": "Réassurance",
+        "children": []
+      },
+      {
+        "name": "Gestion de sinistre",
+        "children": []
+      },
+      {
+        "name": "Assurances Santé",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "BANQUES ET FINANCES",
+    "categories": [
+      {
+        "name": "Banques d’affaires",
+        "children": []
+      },
+      {
+        "name": "Banques d’investissement",
+        "children": []
+      },
+      {
+        "name": "Transfert de fonds",
+        "children": []
+      },
+      {
+        "name": "Ingénierie financière & évaluation",
+        "children": []
+      },
+      {
+        "name": "Bourse",
+        "children": []
+      },
+      {
+        "name": "Obligations",
+        "children": []
+      },
+      {
+        "name": "Affacturage",
+        "children": []
+      },
+      {
+        "name": "Microfinance",
+        "children": []
+      },
+      {
+        "name": "Méso finance",
+        "children": []
+      },
+      {
+        "name": "Finance islamique",
+        "children": []
+      },
+      {
+        "name": "Mobile money",
+        "children": []
+      },
+      {
+        "name": "Fintech",
+        "children": []
+      },
+      {
+        "name": "Intermédiation financière",
+        "children": []
+      },
+      {
+        "name": "Change de devises",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "BATIMENTS ET TRAVAUX PUBLICS",
+    "categories": [
+      {
+        "name": "Études",
+        "children": []
+      },
+      {
+        "name": "Contrôle",
+        "children": []
+      },
+      {
+        "name": "Maîtrise d’ouvrage déléguée",
+        "children": []
+      },
+      {
+        "name": "Maçonneries",
+        "children": []
+      },
+      {
+        "name": "Menuiserie",
+        "children": []
+      },
+      {
+        "name": "Électricité bâtiment",
+        "children": []
+      },
+      {
+        "name": "Plomberie",
+        "children": []
+      },
+      {
+        "name": "Urbanistes",
+        "children": []
+      },
+      {
+        "name": "Entreprises de construction",
+        "children": [
+          "mortier",
+          "métallique",
+          "bois"
+        ]
+      },
+      {
+        "name": "Décoration d’intérieur",
+        "children": []
+      },
+      {
+        "name": "Urbanisme",
+        "children": []
+      },
+      {
+        "name": "Topographie",
+        "children": []
+      },
+      {
+        "name": "Bureaux d’études techniques",
+        "children": []
+      },
+      {
+        "name": "Géométrie & expertise foncier",
+        "children": []
+      },
+      {
+        "name": "Gestion domaniale et cadastrale",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "BIEN-ETRE, SPORT ET SOINS CORPORELS",
+    "categories": [
+      {
+        "name": "Para-médecine",
+        "children": []
+      },
+      {
+        "name": "Coaching bien-être",
+        "children": []
+      },
+      {
+        "name": "Suivi psychologique",
+        "children": []
+      },
+      {
+        "name": "Coaching sportif",
+        "children": []
+      },
+      {
+        "name": "Coiffure",
+        "children": []
+      },
+      {
+        "name": "Cures corporelles",
+        "children": []
+      },
+      {
+        "name": "Spiritualités",
+        "children": []
+      },
+      {
+        "name": "Clubs de sport",
+        "children": []
+      },
+      {
+        "name": "Clubs et centres de gym",
+        "children": []
+      },
+      {
+        "name": "Centres de yoga",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "COMMUNICATION",
+    "categories": [
+      {
+        "name": "Communication institutionnelle & d’entreprise",
+        "children": []
+      },
+      {
+        "name": "Communication sociale",
+        "children": []
+      },
+      {
+        "name": "Événementiel",
+        "children": []
+      },
+      {
+        "name": "Communication politique",
+        "children": []
+      },
+      {
+        "name": "Communication digitale",
+        "children": []
+      },
+      {
+        "name": "Affichage",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "COMPTABILITE ET AUDIT",
+    "categories": [
+      {
+        "name": "Comptabilité générale",
+        "children": []
+      },
+      {
+        "name": "Comptabilité analytique",
+        "children": []
+      },
+      {
+        "name": "Comptabilité des matières",
+        "children": []
+      },
+      {
+        "name": "Audit financier interne & externe",
+        "children": []
+      },
+      {
+        "name": "Certification des comptes",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "DEVELOPPEMENT COMMUNAUTAIRE",
+    "categories": [
+      {
+        "name": "Études",
+        "children": []
+      },
+      {
+        "name": "Conception",
+        "children": []
+      },
+      {
+        "name": "Suivi et évaluation",
+        "children": []
+      },
+      {
+        "name": "Soutien aux populations vulnérables",
+        "children": []
+      },
+      {
+        "name": "Maisons d’accueil",
+        "children": []
+      },
+      {
+        "name": "Gestion d’Orphelinats",
+        "children": []
+      },
+      {
+        "name": "Aide aux personnes âgées",
+        "children": []
+      },
+      {
+        "name": "Centres de réinsertion",
+        "children": []
+      },
+      {
+        "name": "Auxiliariat de vie",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "DIVERTISSEMENT",
+    "categories": [
+      {
+        "name": "Musée",
+        "children": []
+      },
+      {
+        "name": "Spectacles",
+        "children": []
+      },
+      {
+        "name": "Cinéma",
+        "children": []
+      },
+      {
+        "name": "Centre culturel",
+        "children": []
+      },
+      {
+        "name": "Bibliothèque",
+        "children": []
+      },
+      {
+        "name": "Park de jeux",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ÉCONOMIE",
+    "categories": [
+      {
+        "name": "Études économiques / macroéconomiques",
+        "children": []
+      },
+      {
+        "name": "Analyse économique des projets",
+        "children": []
+      },
+      {
+        "name": "Conseil en intégration régionale",
+        "children": []
+      },
+      {
+        "name": "Économétrie",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ÉDUCATION ET FORMATION",
+    "categories": [
+      {
+        "name": "Écoles",
+        "children": []
+      },
+      {
+        "name": "Formation professionnelle",
+        "children": []
+      },
+      {
+        "name": "Universités",
+        "children": []
+      },
+      {
+        "name": "Instituts de recherche",
+        "children": []
+      },
+      {
+        "name": "Coaching en orientation",
+        "children": []
+      },
+      {
+        "name": "E-learning",
+        "children": []
+      },
+      {
+        "name": "Aide scolaire",
+        "children": []
+      },
+      {
+        "name": "Organismes de certification",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ÉNERGIE",
+    "categories": [
+      {
+        "name": "Ingénierie en électricité",
+        "children": []
+      },
+      {
+        "name": "Bureaux d’études en énergies",
+        "children": []
+      },
+      {
+        "name": "Installation système solaires",
+        "children": []
+      },
+      {
+        "name": "Énergies renouvelables",
+        "children": []
+      },
+      {
+        "name": "Maintenance en électricité",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ENTRETIEN ET NETTOYAGE",
+    "categories": [
+      {
+        "name": "Lavage industriel",
+        "children": []
+      },
+      {
+        "name": "Lavage auto et moto",
+        "children": []
+      },
+      {
+        "name": "Entretien d’espace vert",
+        "children": []
+      },
+      {
+        "name": "Salubrité publique",
+        "children": []
+      },
+      {
+        "name": "Pressing",
+        "children": []
+      },
+      {
+        "name": "Formation en hygiène & nettoyage professionnel",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "ÉVENEMENTIELS & ANIMATION",
+    "categories": [
+      {
+        "name": "Organisation d’événements",
+        "children": []
+      },
+      {
+        "name": "Animation de cérémonie ou d’évènement",
+        "children": []
+      },
+      {
+        "name": "Techniciens son et lumière",
+        "children": []
+      },
+      {
+        "name": "Décoration évènementielle",
+        "children": []
+      },
+      {
+        "name": "Hôtesse",
+        "children": []
+      },
+      {
+        "name": "Locations événementielles",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "GAMING, REALITE VIRTUELLE & METAVERS",
+    "categories": [
+      {
+        "name": "Studios de développement de jeux",
+        "children": []
+      },
+      {
+        "name": "Création numérique",
+        "children": []
+      },
+      {
+        "name": "Streaming professionnels",
+        "children": []
+      },
+      {
+        "name": "Développement d’espaces culturels en VR",
+        "children": []
+      },
+      {
+        "name": "Services de simulation VR pour l’industrie",
+        "children": []
+      },
+      {
+        "name": "Services de santé mentale en VR",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "IMMOBILIER",
+    "categories": [
+      {
+        "name": "Gérance",
+        "children": []
+      },
+      {
+        "name": "Intermédiation immobilière",
+        "children": []
+      },
+      {
+        "name": "Évaluation",
+        "children": []
+      },
+      {
+        "name": "Courtage immobilier",
+        "children": []
+      },
+      {
+        "name": "Evaluation de biens",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "INFORMATIQUE ET TECHNOLOGIE",
+    "categories": [
+      {
+        "name": "Réseaux informatiques",
+        "children": []
+      },
+      {
+        "name": "Maintenance",
+        "children": []
+      },
+      {
+        "name": "Sécurité informatique",
+        "children": []
+      },
+      {
+        "name": "Développement de logiciels",
+        "children": []
+      },
+      {
+        "name": "Web design",
+        "children": []
+      },
+      {
+        "name": "Cybersécurité",
+        "children": []
+      },
+      {
+        "name": "Big data",
+        "children": []
+      },
+      {
+        "name": "Intelligence artificielle",
+        "children": []
+      },
+      {
+        "name": "Fournisseurs d’accès Internet",
+        "children": []
+      },
+      {
+        "name": "Cloud & data centers",
+        "children": []
+      },
+      {
+        "name": "Startups tech",
+        "children": []
+      },
+      {
+        "name": "Téléphonie",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "INSTALLATION ET MAINTENANCE",
+    "categories": [
+      {
+        "name": "Mécanique",
+        "children": []
+      },
+      {
+        "name": "Automobile / moto",
+        "children": []
+      },
+      {
+        "name": "Maintenance industrielle",
+        "children": []
+      },
+      {
+        "name": "Climatisation",
+        "children": []
+      },
+      {
+        "name": "Électricité",
+        "children": []
+      },
+      {
+        "name": "Plomberie",
+        "children": []
+      },
+      {
+        "name": "Télécommunication",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "JURIDIQUE",
+    "categories": [
+      {
+        "name": "Droit des affaires",
+        "children": []
+      },
+      {
+        "name": "Succession",
+        "children": []
+      },
+      {
+        "name": "Environnement",
+        "children": []
+      },
+      {
+        "name": "Droit du travail",
+        "children": []
+      },
+      {
+        "name": "Droit social",
+        "children": []
+      },
+      {
+        "name": "Droit maritime",
+        "children": []
+      },
+      {
+        "name": "Avocat",
+        "children": []
+      },
+      {
+        "name": "Notariat Autres Auxiliariat de justice",
+        "children": []
+      },
+      {
+        "name": "Commissaire de justice",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "LANGUES, LINGUISTIQUE & MULTILINGUE",
+    "categories": [
+      {
+        "name": "Traduction de langues",
+        "children": []
+      },
+      {
+        "name": "Interprétariat",
+        "children": []
+      },
+      {
+        "name": "Lexicographie",
+        "children": []
+      },
+      {
+        "name": "Spécialités du langage des signes",
+        "children": []
+      },
+      {
+        "name": "Création de contenus multilingues",
+        "children": []
+      },
+      {
+        "name": "Services de sous-titrage / Voice-over / voix off",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "MARKETING",
+    "categories": [
+      {
+        "name": "Marketing d’influence",
+        "children": []
+      },
+      {
+        "name": "Neuromarketing / psychologie du consommateur",
+        "children": []
+      },
+      {
+        "name": "Études de marché",
+        "children": []
+      },
+      {
+        "name": "Marketing stratégique",
+        "children": []
+      },
+      {
+        "name": "Marketing opérationnel",
+        "children": []
+      },
+      {
+        "name": "Marketing digital",
+        "children": []
+      },
+      {
+        "name": "Branding / gestion de marque",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "MANAGEMENT",
+    "categories": [
+      {
+        "name": "Gestion des organisations",
+        "children": []
+      },
+      {
+        "name": "Conseil en management",
+        "children": []
+      },
+      {
+        "name": "Contrôle / audit de management",
+        "children": []
+      },
+      {
+        "name": "Management stratégique",
+        "children": []
+      },
+      {
+        "name": "Management opérationnel",
+        "children": []
+      },
+      {
+        "name": "Management de projet",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "MEDIAS ET RESEAUX SOCIAUX",
+    "categories": [
+      {
+        "name": "Journalisme",
+        "children": []
+      },
+      {
+        "name": "Community manager",
+        "children": []
+      },
+      {
+        "name": "Presse en ligne",
+        "children": []
+      },
+      {
+        "name": "Blogueurs",
+        "children": []
+      },
+      {
+        "name": "Plateformes d’information",
+        "children": []
+      },
+      {
+        "name": "Création de contenus médias",
+        "children": []
+      },
+      {
+        "name": "Production audiovisuelle",
+        "children": []
+      },
+      {
+        "name": "Photographie professionnelle",
+        "children": []
+      },
+      {
+        "name": "Streaming",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "MEDECINE ET PARA-MEDECINE",
+    "categories": [
+      {
+        "name": "Médecine ambulatoire",
+        "children": []
+      },
+      {
+        "name": "Médecine du travail",
+        "children": []
+      },
+      {
+        "name": "Hôpitaux & cliniques",
+        "children": []
+      },
+      {
+        "name": "Laboratoires d’analyses médicales",
+        "children": []
+      },
+      {
+        "name": "Services d’urgence & d’ambulance",
+        "children": []
+      },
+      {
+        "name": "Psychologie & psychothérapie",
+        "children": []
+      },
+      {
+        "name": "Kinésithérapie",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "QUALITE, HYGIENE ET ENVIRONNEMENT",
+    "categories": [
+      {
+        "name": "Étude",
+        "children": []
+      },
+      {
+        "name": "Normalisation",
+        "children": []
+      },
+      {
+        "name": "RSE",
+        "children": []
+      },
+      {
+        "name": "Bureaux nationaux de normalisation",
+        "children": []
+      },
+      {
+        "name": "Audit qualité",
+        "children": []
+      },
+      {
+        "name": "Audit Hygiène Sureté et Santé",
+        "children": []
+      },
+      {
+        "name": "Expertise en conformité",
+        "children": []
+      },
+      {
+        "name": "Laboratoires d’essais & d’étalonnage",
+        "children": []
+      },
+      {
+        "name": "Propriété intellectuelle",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "RESSOURCES HUMAINES",
+    "categories": [
+      {
+        "name": "Recrutement",
+        "children": []
+      },
+      {
+        "name": "Coaching",
+        "children": []
+      },
+      {
+        "name": "Intérim et Placement de personnel",
+        "children": []
+      },
+      {
+        "name": "Gestion de programmes RH",
+        "children": []
+      },
+      {
+        "name": "Assistance RH",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "SECURITE ET SURETE",
+    "categories": [
+      {
+        "name": "Gardiennage et surveillance",
+        "children": []
+      },
+      {
+        "name": "Protection Incendie",
+        "children": []
+      },
+      {
+        "name": "Sécurité dans les transports de biens sensibles",
+        "children": []
+      },
+      {
+        "name": "Sécurité rapprochée / garde du corps",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "TRANSPORT ET LOGISTIQUE",
+    "categories": [
+      {
+        "name": "Aérien",
+        "children": []
+      },
+      {
+        "name": "Terrestre",
+        "children": []
+      },
+      {
+        "name": "Maritime",
+        "children": []
+      },
+      {
+        "name": "Logistique",
+        "children": []
+      },
+      {
+        "name": "Manutention",
+        "children": []
+      },
+      {
+        "name": "Transit",
+        "children": []
+      },
+      {
+        "name": "Location de VTC",
+        "children": []
+      },
+      {
+        "name": "Livraison express",
+        "children": []
+      },
+      {
+        "name": "Déménagement",
+        "children": []
+      },
+      {
+        "name": "Chauffeurs privés",
+        "children": []
+      },
+      {
+        "name": "Covoiturage",
+        "children": []
+      }
+    ]
+  },
+  {
+    "name": "VOYAGE ET TOURISME",
+    "categories": [
+      {
+        "name": "Agence de voyage",
+        "children": []
+      },
+      {
+        "name": "Billetterie",
+        "children": []
+      },
+      {
+        "name": "Conciergerie Tourisme",
+        "children": []
+      },
+      {
+        "name": "Hôtellerie et Maisons d’hôtes",
+        "children": []
+      },
+      {
+        "name": "Guides touristiques",
+        "children": []
+      }
+    ]
+  }
+]

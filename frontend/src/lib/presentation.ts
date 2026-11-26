@@ -48,6 +48,8 @@ export function eventType(type: string): string {
       {
         salon: 'Salon',
         forum: 'Forum',
+        professional_meeting: 'Rencontre professionnelle',
+        training_seminar: 'Séminaire de formation',
         conference: 'Conférence',
         other: 'Rencontre',
       } as Record<string, string>

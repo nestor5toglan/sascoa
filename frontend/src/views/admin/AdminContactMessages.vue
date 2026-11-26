@@ -12,6 +12,8 @@ const auth = useAuthStore(),
   page = ref(1),
   filter = ref(''),
   applied = ref(''),
+  directoryOnly = ref(false),
+  appliedDirectory = ref(false),
   selected = ref<ContactMessage | null>(null),
   baseline = ref('null'),
   busy = ref(false),
@@ -19,9 +21,11 @@ const auth = useAuthStore(),
 const dirty = computed(() => JSON.stringify(selected.value) !== baseline.value)
 const { confirmDiscard } = useUnsavedChanges(dirty, busy)
 const pages = computed(() => Math.max(1, Math.ceil(remote.data.value.count / 10)))
-const load = () => remote.run(() => listContactMessages(page.value, applied.value))
+const load = () =>
+  remote.run(() => listContactMessages(page.value, applied.value, appliedDirectory.value))
 function search() {
   applied.value = filter.value
+  appliedDirectory.value = directoryOnly.value
   page.value = 1
   void load()
 }
@@ -62,10 +66,10 @@ onMounted(load)
   <div class="prereg-admin">
     <header class="admin-page-heading">
       <p class="eyebrow">Administration · Contact</p>
-      <h2>Messages reçus</h2>
+      <h2>Messages et souscriptions à l’annuaire</h2>
       <p>
-        Les messages envoyés depuis la page Contact arrivent ici. La réponse se fait avec votre
-        messagerie habituelle.
+        Les messages Contact et les demandes de souscription à l’annuaire arrivent ici. La réponse
+        se fait avec votre messagerie habituelle.
       </p>
     </header>
     <p v-if="notice" class="admin-alert" role="status">{{ notice }}</p>
@@ -76,8 +80,13 @@ onMounted(load)
           <option value="">Tous les états</option>
           <option v-for="(label, value) in contactStatuses" :key="value" :value="value">
             {{ label }}
-          </option></select
-        ><button class="button" :disabled="remote.loading.value">Filtrer</button>
+          </option>
+        </select>
+        <label
+          ><input type="checkbox" v-model="directoryOnly" /> Uniquement les souscriptions à
+          l’annuaire</label
+        >
+        <button class="button" :disabled="remote.loading.value">Filtrer</button>
       </form>
       <p v-if="remote.loading.value" role="status">Chargement…</p>
       <div v-else-if="remote.error.value" role="alert">

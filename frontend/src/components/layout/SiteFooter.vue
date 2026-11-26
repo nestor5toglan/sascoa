@@ -58,7 +58,6 @@ onMounted(load)
           ><RouterLink to="/evenements/">Autres événements</RouterLink
           ><RouterLink to="/pitch/">Pitch</RouterLink
           ><RouterLink to="/hackathon/">Hackathon</RouterLink
-          ><RouterLink to="/a-propos/">À propos</RouterLink
           ><RouterLink to="/contact/">Contact</RouterLink>
         </nav>
       </div>

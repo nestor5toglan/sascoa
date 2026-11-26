@@ -35,6 +35,7 @@ onBeforeUnmount(() => clearInterval(interval))
         ><span>{{ auth.profile?.role === 'root' ? 'Développeur racine' : 'Directeur' }}</span>
       </p>
       <nav aria-label="Navigation administration">
+        <RouterLink to="/administration/publicites" active-class="is-active">Bannières publicitaires ↗</RouterLink>
         <RouterLink to="/administration/candidatures/pitch" active-class="is-active"
           >Candidatures Pitch ↗</RouterLink
         ><RouterLink to="/administration/candidatures/hackathon" active-class="is-active"
@@ -49,7 +50,7 @@ onBeforeUnmount(() => clearInterval(interval))
         <RouterLink to="/administration/tableau-de-bord" active-class="is-active"
           >Vue d’ensemble <span aria-hidden="true">↗</span></RouterLink
         ><RouterLink to="/administration/secteurs" active-class="is-active"
-          >Secteurs d’activité <span aria-hidden="true">↗</span></RouterLink
+          >Domaines et Catégories <span aria-hidden="true">↗</span></RouterLink
         ><RouterLink to="/administration/entreprises" active-class="is-active"
           >Entreprises <span aria-hidden="true">↗</span></RouterLink
         >
@@ -66,13 +67,13 @@ onBeforeUnmount(() => clearInterval(interval))
           >Page Hackathon <span aria-hidden="true">↗</span></RouterLink
         >
         <RouterLink to="/administration/pages/a-propos" active-class="is-active"
-          >Page À propos ↗</RouterLink
+          >Présentation SASCOA ↗</RouterLink
         >
         <RouterLink to="/administration/pages/contact" active-class="is-active"
           >Page Contact ↗</RouterLink
         >
         <RouterLink to="/administration/messages" active-class="is-active"
-          >Messages reçus ↗</RouterLink
+          >Messages et souscriptions ↗</RouterLink
         >
       </nav>
       <RouterLink to="/annuaire/" class="text-link" target="_blank" rel="noopener"

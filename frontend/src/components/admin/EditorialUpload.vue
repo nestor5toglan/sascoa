@@ -7,7 +7,7 @@ import DocumentLink from '../ui/DocumentLink.vue'
 const props = defineProps<{
   modelValue: string
   kind: 'image' | 'pdf'
-  folder: 'events' | 'pages'
+  folder: 'events' | 'pages' | 'ads'
   label: string
   inputId: string
   disabled: boolean

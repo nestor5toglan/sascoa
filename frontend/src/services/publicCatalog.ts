@@ -6,7 +6,7 @@ export const PAGE_SIZE = 9
 const COMPANY_FIELDS =
   'id,name,slug,description,sector_id,structure_type,services,specificities,logo_path,address,phone,public_email,website_url,sector:activity_sectors(name)'
 const EVENT_FIELDS =
-  'id,title,slug,description,event_type,starts_at,ends_at,timezone,location,cover_image_path,program_text,program_pdf_path,speakers,registrations_open,registration_deadline,is_demo'
+  'id,title,slug,description,event_type,starts_at,ends_at,timezone,location,cover_image_path,program_text,program_pdf_path,objectives,impacts,media_body,partner_name,announce_on_salon,speakers,registrations_open,registration_deadline,is_demo'
 
 export async function getSectors(): Promise<Sector[]> {
   const all: Sector[] = []
@@ -62,6 +62,7 @@ export async function getEvents(
   text = '',
   size = PAGE_SIZE,
   scope: 'all' | 'salon' | 'other' = 'all',
+  type = '',
 ): Promise<PageResult<SalonEvent>> {
   let query = supabase
     .from('events')
@@ -69,6 +70,8 @@ export async function getEvents(
     .eq('status', 'published')
   if (scope === 'salon') query = query.eq('event_type', 'salon')
   if (scope === 'other') query = query.neq('event_type', 'salon')
+  if (['professional_meeting', 'training_seminar', 'forum', 'conference', 'other'].includes(type))
+    query = query.eq('event_type', type)
   const now = new Date().toISOString()
   if (period === 'upcoming') query = query.gte('ends_at', now)
   if (period === 'past') query = query.lt('ends_at', now)
@@ -111,4 +114,20 @@ export async function getEvent(id: string): Promise<SalonEvent | null> {
     .maybeSingle<SalonEvent>()
   if (error) throw error
   return data
+}
+
+export async function getPartnerAnnouncements(): Promise<SalonEvent[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(EVENT_FIELDS)
+    .eq('status', 'published')
+    .eq('announce_on_salon', true)
+    .neq('event_type', 'salon')
+    .gte('ends_at', new Date().toISOString())
+    .order('starts_at')
+    .order('id')
+    .limit(10)
+    .returns<SalonEvent[]>()
+  if (error) throw error
+  return data ?? []
 }

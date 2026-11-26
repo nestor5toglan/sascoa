@@ -36,6 +36,11 @@ function blank(): EventInput {
     title: '',
     slug: '',
     description: '',
+    objectives: '',
+    impacts: '',
+    media_body: '',
+    partner_name: '',
+    announce_on_salon: false,
     event_type: 'salon',
     starts_at: '',
     ends_at: '',
@@ -77,7 +82,7 @@ function fill(record?: AdminEvent) {
     updated_at: _updated,
     ...values
   } = record ?? { ...blank(), id: '', updated_at: '' }
-  Object.assign(form, values, { speakers: structuredClone(values.speakers) })
+  Object.assign(form, blank(), values, { speakers: structuredClone(values.speakers) })
   dates.start = utcInput(record?.starts_at ?? null)
   dates.end = utcInput(record?.ends_at ?? null)
   dates.deadline = utcInput(record?.registration_deadline ?? null)
@@ -271,6 +276,8 @@ onMounted(load)
               <option value="salon">Salon</option>
               <option value="forum">Forum</option>
               <option value="conference">Conférence</option>
+              <option value="professional_meeting">Rencontre professionnelle</option>
+              <option value="training_seminar">Séminaire de formation</option>
               <option value="other">Autre rencontre</option>
             </select>
           </div>
@@ -363,6 +370,53 @@ onMounted(load)
           @update:model-value="form.program_pdf_path = $event"
           @busy="uploadingPdf = $event"
         />
+        <template v-if="form.event_type === 'salon'">
+          <div class="field">
+            <RichTextEditor
+              input-id="event-objectives"
+              :model-value="form.objectives || ''"
+              @update:model-value="form.objectives = $event"
+              label="Objectifs du salon"
+              :max-length="30000"
+              :disabled="saving || auth.busy"
+              @busy="uploadingRich = $event"
+            />
+          </div>
+          <div class="field">
+            <RichTextEditor
+              input-id="event-impacts"
+              :model-value="form.impacts || ''"
+              @update:model-value="form.impacts = $event"
+              label="Impacts attendus"
+              :max-length="30000"
+              :disabled="saving || auth.busy"
+              @busy="uploadingRich = $event"
+            />
+          </div>
+          <div class="field">
+            <RichTextEditor
+              input-id="event-media"
+              :model-value="form.media_body || ''"
+              @update:model-value="form.media_body = $event"
+              label="Médiathèque du salon (affichée en fin de page)"
+              :max-length="50000"
+              :disabled="saving || auth.busy"
+              @busy="uploadingRich = $event"
+            />
+          </div>
+        </template>
+        <div class="field">
+          <label for="partner-event-name">Nom du partenaire organisateur (facultatif)</label>
+          <input id="partner-event-name" v-model="form.partner_name" maxlength="200" />
+          <label v-if="form.event_type !== 'salon'"
+            ><input type="checkbox" v-model="form.announce_on_salon" /> Annoncer cet événement dans
+            la pop-up du salon</label
+          >
+          <p class="muted">
+            Seuls les événements publiés et non terminés seront annoncés. Décochez l’annonce pour la
+            retirer.
+          </p>
+        </div>
         <section aria-labelledby="speakers-heading">
           <h4 id="speakers-heading">Intervenants <span class="muted">(facultatif)</span></h4>
           <div v-for="(speaker, index) in form.speakers" :key="index" class="admin-speaker-row">

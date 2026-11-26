@@ -171,13 +171,13 @@ onMounted(() => {
       </select>
     </div>
     <div class="field">
-      <label for="admin-company-sector">Secteur</label
+      <label for="admin-company-sector">Domaine ou catégorie</label
       ><select
         id="admin-company-sector"
         v-model="sector"
         :disabled="sectors.loading.value || Boolean(sectors.error.value)"
       >
-        <option value="">Tous les secteurs</option>
+        <option value="">Tous les domaines et catégories</option>
         <option v-for="option in sectorChoices" :key="option.id" :value="option.id">
           {{ option.label }}
         </option>
@@ -220,7 +220,7 @@ onMounted(() => {
       <thead>
         <tr>
           <th scope="col">Structure</th>
-          <th scope="col">Secteur</th>
+          <th scope="col">Domaine ou catégorie</th>
           <th scope="col">Statut</th>
           <th scope="col">Action</th>
         </tr>
@@ -298,7 +298,7 @@ onMounted(() => {
         </div>
         <div class="admin-form-grid">
           <div class="field">
-            <label for="company-sector-edit">Secteur d’activité *</label
+            <label for="company-sector-edit">Domaine et catégorie *</label
             ><select
               id="company-sector-edit"
               v-model="form.sector_id"
@@ -314,10 +314,10 @@ onMounted(() => {
               v-if="!sectors.loading.value && !sectors.error.value && !sectors.data.value.length"
               class="admin-help"
             >
-              Crée d’abord un secteur dans le menu Secteurs d’activité.
+              Crée d’abord un domaine ou une catégorie dans le menu Domaines et Catégories.
             </p>
             <button type="button" class="text-link" @click="loadSectors">
-              Actualiser les secteurs
+              Actualiser les domaines et catégories
             </button>
           </div>
           <div class="field">

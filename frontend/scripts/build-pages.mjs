@@ -44,6 +44,7 @@ const admin = [
   'candidatures/hackathon',
   'exposants',
   'partenaires',
+  'publicites',
   'preinscriptions',
   'pages/contact',
   'pages/a-propos',
@@ -76,3 +77,12 @@ ${Object.keys(pages)
 `,
 )
 await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
+
+await writePage(
+  '/a-propos',
+  page(
+    pages['/'].title,
+    pages['/'].description,
+    '<link rel="canonical" href="https://sascoa.com/" />',
+  ),
+)

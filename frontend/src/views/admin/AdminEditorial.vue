@@ -15,7 +15,7 @@ const props = defineProps<{ slug: EditorialSlug }>()
 const auth = useAuthStore()
 const name = computed(
   () =>
-    ({ pitch: 'Pitch', hackathon: 'Hackathon', contact: 'Contact', 'a-propos': 'À propos' })[
+    ({ pitch: 'Pitch', hackathon: 'Hackathon', contact: 'Contact', 'a-propos': 'Présentation SASCOA' })[
       props.slug
     ],
 )

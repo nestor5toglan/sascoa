@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import DomainBrowser from './DomainBrowser.vue'
+import { getSectors } from '../services/publicCatalog'
+import { sectorTree } from '../lib/sectorTree'
+import type { Sector } from '../types/public'
 import ContactIcon from './ui/ContactIcon.vue'
 import PageArtwork from './PageArtwork.vue'
 import { onMounted, reactive, ref, watch } from 'vue'
@@ -8,6 +12,10 @@ import { useRemote } from '../composables/useRemote'
 import { safeHttpUrl, phoneLink } from '../lib/presentation'
 import type { ContactSettings } from '../types/contact'
 import TurnstileChallenge from './TurnstileChallenge.vue'
+const props = defineProps<{ directory?: boolean }>()
+const directorySector = ref(''),
+  website = ref('')
+const directorySectors = useRemote<Sector[]>([])
 const remote = useRemote<ContactSettings | null>(null),
   busy = ref(false),
   error = ref(''),
@@ -27,21 +35,48 @@ const route = useRoute()
 watch(
   () => route.query.demande,
   (value) => {
-    if (value === 'annuaire' && !form.subject) form.subject = 'Souscription à l’annuaire'
+    if (value === 'publicite' && !form.subject) form.subject = 'Annoncer sur SASCOA'
+    if ((props.directory || value === 'annuaire') && !form.subject)
+      form.subject = 'Souscription à l’annuaire'
   },
   { immediate: true },
 )
 let key = crypto.randomUUID(),
   lastPayload = ''
 const load = () => remote.run(getContactSettings)
-onMounted(load)
+onMounted(() => {
+  void load()
+  if (props.directory) void directorySectors.run(getSectors)
+})
 async function submit() {
   if (!remote.data.value || busy.value) return
   if (!token.value) {
     error.value = 'Termine la vérification anti-robot.'
     return
   }
-  const payload = JSON.stringify({ ...form, notice_version: remote.data.value.notice_version })
+  if (props.directory && (!directorySector.value || !form.organization.trim())) {
+    error.value = 'Renseignez votre structure et choisissez son domaine ou sa catégorie.'
+    return
+  }
+  const directoryLabel = sectorTree(directorySectors.data.value).find(
+    (n) => n.id === directorySector.value,
+  )?.label
+  if (props.directory && !directoryLabel) {
+    error.value = 'Choisissez une catégorie disponible.'
+    return
+  }
+  const message = props.directory
+    ? `Demande de souscription à l’annuaire\nDomaines et Catégories : ${directoryLabel}\nSite web : ${website.value || 'Non renseigné'}\n\n${form.message}`
+    : form.message
+  if (message.length > 10000) {
+    error.value = 'La description est trop longue.'
+    return
+  }
+  const payload = JSON.stringify({
+    ...form,
+    message,
+    notice_version: remote.data.value.notice_version,
+  })
   if (lastPayload && payload !== lastPayload) key = crypto.randomUUID()
   lastPayload = payload
   busy.value = true
@@ -49,10 +84,14 @@ async function submit() {
   try {
     receipt.value = await sendContact({
       ...form,
+      subject: props.directory ? 'Souscription à l’annuaire' : form.subject,
+      message,
       submission_key: key,
       notice_version: remote.data.value.notice_version,
       token: token.value,
     })
+    directorySector.value = ''
+    website.value = ''
     Object.assign(form, {
       full_name: '',
       email: '',
@@ -71,7 +110,7 @@ async function submit() {
 }
 </script>
 <template>
-  <section class="contact-panel" aria-label="Contacter SASCOA">
+  <section class="contact-panel" :class="{ 'directory-subscription-panel': directory }" aria-label="Contacter SASCOA">
     <p v-if="remote.loading.value" role="status">Chargement des coordonnées…</p>
     <div v-else-if="remote.error.value" role="alert">
       <p>Impossible de charger les coordonnées.</p>
@@ -118,14 +157,23 @@ async function submit() {
       </div>
       <div class="contact-write">
         <h2>
-          {{ route.query.demande === 'annuaire' ? 'Souscrire à l’annuaire' : 'Écrivez-nous' }}
+          {{
+            directory || route.query.demande === 'annuaire'
+              ? 'Souscrire à l’annuaire'
+              : 'Écrivez-nous'
+          }}
         </h2>
-        <p v-if="route.query.demande === 'annuaire'">
+        <p v-if="directory || route.query.demande === 'annuaire'">
           Présentez votre structure et vos services. L’organisation étudiera votre demande et vous
           communiquera les modalités. Cet envoi ne vaut ni paiement ni publication automatique.
         </p>
         <p v-if="receipt" role="status">
-          Votre message est enregistré. Référence : <strong>{{ receipt }}</strong
+          {{
+            directory
+              ? 'Votre demande de souscription est enregistrée.'
+              : 'Votre message est enregistré.'
+          }}
+          Référence : <strong>{{ receipt }}</strong
           >. L’organisation pourra vous répondre à l’adresse indiquée.
         </p>
         <p v-else-if="!remote.data.value.form_enabled">
@@ -154,13 +202,33 @@ async function submit() {
                 type="tel"
                 maxlength="50" /></label
             ><label
-              >Organisation (facultatif)<input
+              >{{ directory ? 'Nom de la structure *' : 'Organisation (facultatif)'
+              }}<input
                 v-model="form.organization"
                 autocomplete="organization"
+                :required="directory"
                 maxlength="200" /></label
-            ><label>Objet *<input v-model="form.subject" maxlength="250" required /></label
+            ><template v-if="directory">
+              <DomainBrowser
+                v-model="directorySector"
+                :nodes="directorySectors.data.value"
+                :disabled="directorySectors.loading.value || Boolean(directorySectors.error.value)"
+              />
+              <p v-if="directorySectors.error.value" role="alert">
+                Impossible de charger les domaines.
+                <button type="button" @click="directorySectors.run(getSectors)">Réessayer</button>
+              </p>
+              <label
+                >Site web (facultatif)<input
+                  v-model="website"
+                  type="url"
+                  maxlength="500"
+                  placeholder="https://"
+              /></label> </template
+            ><label v-else>Objet *<input v-model="form.subject" maxlength="250" required /></label
             ><label
-              >Message *<textarea v-model="form.message" rows="6" maxlength="10000" required />
+              >{{ directory ? 'Présentation et services proposés *' : 'Message *'
+              }}<textarea v-model="form.message" rows="6" maxlength="10000" required />
             </label>
             <p class="prereg-notice">{{ remote.data.value.notice }}</p>
             <label class="prereg-consent"
@@ -174,7 +242,13 @@ async function submit() {
             />
             <p v-if="error" role="alert" class="admin-alert">{{ error }}</p>
             <button class="button" :disabled="!token">
-              {{ busy ? 'Envoi en cours…' : 'Envoyer mon message' }}
+              {{
+                busy
+                  ? 'Envoi en cours…'
+                  : directory
+                    ? 'Envoyer ma demande de souscription'
+                    : 'Envoyer mon message'
+              }}
             </button>
           </fieldset>
         </form>

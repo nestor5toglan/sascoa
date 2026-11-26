@@ -23,7 +23,7 @@ export function validateCompany(value: CompanyInput): string {
   const base = validateSector(value)
   if (base) return base
   if (!plainText(value.description).trim()) return 'La description est obligatoire.'
-  if (!value.sector_id) return 'Sélectionne un secteur d’activité.'
+  if (!value.sector_id) return 'Sélectionne un domaine ou une catégorie.'
   if (!['private', 'public', 'individual'].includes(value.structure_type))
     return 'Sélectionne un type de structure valide.'
   if (!['draft', 'published', 'archived'].includes(value.status))
@@ -49,7 +49,7 @@ export function adminError(cause: unknown): string {
   const code = cause && typeof cause === 'object' && 'code' in cause ? String(cause.code) : ''
   if (code === '23505') return 'Ce nom ou cet identifiant est déjà utilisé. Choisis-en un autre.'
   if (code === '23503')
-    return 'Une référence n’est plus disponible. Recharge les secteurs puis réessaie.'
+    return 'Une référence n’est plus disponible. Recharge les domaines et catégories puis réessaie.'
   if (code === '42501') return 'Opération refusée. Vérifie ta session et les permissions Supabase.'
   if (code === '23514')
     return 'Un champ ne respecte pas les règles de la base. Vérifie les valeurs saisies.'
@@ -63,6 +63,7 @@ export function safeAdminRedirect(value: unknown): string {
     '/administration/candidatures/pitch',
     '/administration/candidatures/hackathon',
     '/administration/partenaires',
+    '/administration/publicites',
     '/administration/exposants',
     '/administration/secteurs',
     '/administration/entreprises',

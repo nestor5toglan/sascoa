@@ -22,11 +22,24 @@ export function validateEvent(value: EventInput): string {
     return 'L’identifiant doit contenir des minuscules sans accent, chiffres et tirets (100 caractères maximum).'
   if (!plainText(value.description).trim() || value.description.length > 10000)
     return 'La présentation est obligatoire (10 000 caractères maximum).'
+  if (
+    (value.objectives?.length ?? 0) > 30000 ||
+    (value.impacts?.length ?? 0) > 30000 ||
+    (value.media_body?.length ?? 0) > 50000 ||
+    (value.partner_name?.length ?? 0) > 200
+  )
+    return 'Les objectifs, impacts, médias ou le nom du partenaire dépassent la limite autorisée.'
+  if (value.announce_on_salon && (value.event_type === 'salon' || !value.partner_name?.trim()))
+    return 'Une annonce partenaire exige un événement hors salon et le nom du partenaire.'
   const start = Date.parse(value.starts_at),
     end = Date.parse(value.ends_at)
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)
     return 'La fin doit être strictement postérieure au début.'
-  if (!['salon', 'forum', 'conference', 'other'].includes(value.event_type))
+  if (
+    !['salon', 'forum', 'conference', 'other', 'professional_meeting', 'training_seminar'].includes(
+      value.event_type,
+    )
+  )
     return 'Le type d’événement est invalide.'
   if (!['draft', 'published', 'archived'].includes(value.status)) return 'Le statut est invalide.'
   try {

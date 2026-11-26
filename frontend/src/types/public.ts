@@ -20,12 +20,17 @@ export type SalonEvent = {
   title: string
   slug: string
   description: string
-  event_type: 'salon' | 'forum' | 'conference' | 'other'
+  event_type: 'salon' | 'forum' | 'conference' | 'other' | 'professional_meeting' | 'training_seminar'
   starts_at: string
   ends_at: string
   timezone: string
   location: string | null
   cover_image_path: string | null
+  objectives?: string
+  impacts?: string
+  media_body?: string
+  partner_name?: string
+  announce_on_salon?: boolean
   program_text: string | null
   program_pdf_path: string | null
   speakers: unknown

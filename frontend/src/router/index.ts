@@ -13,12 +13,12 @@ const router = createRouter({
       props: { slug: 'contact' },
       meta: { title: 'Contact' },
     },
+    { path: '/a-propos/', redirect: '/' },
     {
-      path: '/a-propos/',
-      name: 'about',
-      component: () => import('../views/EditorialView.vue'),
-      props: { slug: 'a-propos' },
-      meta: { title: 'À propos' },
+      path: '/souscrire-annuaire/',
+      name: 'directory-subscription',
+      component: () => import('../views/DirectorySubscriptionView.vue'),
+      meta: { title: 'Souscrire à l’annuaire' },
     },
     {
       path: '/',
@@ -70,6 +70,7 @@ const router = createRouter({
       component: () => import('../views/admin/AdminLayout.vue'),
       meta: { requiresAdmin: true },
       children: [
+        { path: 'publicites', name: 'admin-advertising', component: () => import('../views/admin/AdminAdvertising.vue'), meta: { title: 'Bannières publicitaires' } },
         {
           path: 'candidatures/pitch',
           component: () => import('../views/admin/AdminApplications.vue'),
@@ -112,7 +113,7 @@ const router = createRouter({
           name: 'admin-about',
           component: () => import('../views/admin/AdminEditorial.vue'),
           props: { slug: 'a-propos' },
-          meta: { title: 'Page À propos' },
+          meta: { title: 'Présentation SASCOA' },
         },
         {
           path: 'messages',
@@ -131,7 +132,7 @@ const router = createRouter({
           path: 'secteurs',
           name: 'admin-sectors',
           component: () => import('../views/admin/AdminSectors.vue'),
-          meta: { title: 'Gestion des secteurs' },
+          meta: { title: 'Domaines et Catégories' },
         },
         {
           path: 'entreprises',
@@ -188,7 +189,11 @@ router.beforeEach((to) => {
     }
   }
   const path = to.path.replace(/\/$/, '') || '/'
-  if (path !== '/' && Object.prototype.hasOwnProperty.call(publicPages, path) && to.path !== path + '/') {
+  if (
+    path !== '/' &&
+    Object.prototype.hasOwnProperty.call(publicPages, path) &&
+    to.path !== path + '/'
+  ) {
     return { path: path + '/', query: to.query, hash: to.hash, replace: true }
   }
   return adminNavigationGuard(to, useAuthStore())
@@ -196,7 +201,9 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   const path = (to.path.replace(/\/$/, '') || '/') as keyof typeof publicPages
-  const page = Object.prototype.hasOwnProperty.call(publicPages, path) ? publicPages[path] : undefined
+  const page = Object.prototype.hasOwnProperty.call(publicPages, path)
+    ? publicPages[path]
+    : undefined
   document.title = page?.title ?? `${String(to.meta.title || 'Accueil')} · SASCOA`
 
   document.head.querySelector('link[rel="canonical"]')?.remove()

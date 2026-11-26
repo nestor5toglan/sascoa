@@ -90,7 +90,7 @@ watch(
               class="submenu-toggle"
               :aria-expanded="submenu"
               aria-controls="events-submenu"
-              aria-label="Afficher les programmes Pitch et Hackathon"
+              aria-label="Afficher les types d’événements"
               @click="submenu = !submenu"
             >
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -106,11 +106,10 @@ watch(
             </button>
           </div>
           <div v-if="submenu" id="events-submenu" class="events-submenu">
-            <RouterLink to="/pitch/" active-class="active">Pitch</RouterLink>
-            <RouterLink to="/hackathon/" active-class="active">Hackathon</RouterLink>
+            <RouterLink :to="{ path: '/evenements/', query: { type: 'professional_meeting' } }">Rencontres professionnelles</RouterLink>
+            <RouterLink :to="{ path: '/evenements/', query: { type: 'training_seminar' } }">Séminaires de formation</RouterLink>
           </div>
         </div>
-        <RouterLink to="/a-propos/" active-class="active">À propos</RouterLink>
         <RouterLink to="/contact/" active-class="active">Contact</RouterLink>
         <RouterLink
           v-if="auth.isAdmin"

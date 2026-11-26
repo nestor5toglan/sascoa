@@ -8,8 +8,8 @@
     "description": "Découvrez le salon SASCOA, les informations pour préparer votre visite et les modalités de préinscription."
   },
   "/annuaire": {
-    "title": "Annuaire des entreprises et services en Afrique | SASCOA",
-    "description": "Explorez les entreprises de l’annuaire SASCOA et filtrez les résultats par secteur d’activité."
+    "title": "Annuaire SASCOA | Domaines et Catégories",
+    "description": "Explorez les structures de l’annuaire SASCOA par domaine, catégorie et sous-catégorie. Trouvez les services et conseils adaptés à vos besoins."
   },
   "/evenements": {
     "title": "Événements professionnels | SASCOA",
@@ -23,12 +23,12 @@
     "title": "Hackathon SASCOA | Participation et candidature",
     "description": "Découvrez le Hackathon SASCOA, ses modalités de participation et le formulaire de candidature."
   },
-  "/a-propos": {
-    "title": "À propos du réseau professionnel SASCOA",
-    "description": "Découvrez la démarche de SASCOA pour rapprocher les entreprises, les administrations et les acteurs des services en Afrique."
-  },
   "/contact": {
     "title": "Contact et inscription à l’annuaire | SASCOA",
     "description": "Contactez l’équipe SASCOA pour poser une question sur le salon, les événements ou l’inscription à l’annuaire."
+  },
+  "/souscrire-annuaire": {
+    "title": "Souscrire à l’annuaire | SASCOA",
+    "description": "Présentez votre structure et ses services pour demander son inscription à l’annuaire SASCOA, par domaine et catégorie."
   }
 }

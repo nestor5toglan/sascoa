@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SalonPrograms from '../components/SalonPrograms.vue'
 import PageArtwork from '../components/PageArtwork.vue'
 import RichContent from '../components/ui/RichContent.vue'
 
@@ -35,7 +36,14 @@ const speakers = computed(() => {
 })
 const load = () =>
   results.run(() =>
-    getEvents(page.value, appliedPeriod.value, appliedText.value, PAGE_SIZE, 'other'),
+    getEvents(
+      page.value,
+      appliedPeriod.value,
+      appliedText.value,
+      PAGE_SIZE,
+      'other',
+      typeof route.query.type === 'string' ? route.query.type : '',
+    ),
   )
 function search() {
   appliedPeriod.value = period.value
@@ -98,6 +106,13 @@ async function openFromQuery() {
   }
 }
 watch(() => route.query.evenement, openFromQuery)
+watch(
+  () => route.query.type,
+  () => {
+    page.value = 1
+    void load()
+  },
+)
 onMounted(() => {
   void load()
   void openFromQuery()
@@ -116,12 +131,6 @@ onMounted(() => {
     <PageArtwork variant="salons" />
   </section>
   <section class="container section-bottom">
-    <div class="salon-actions">
-      <RouterLink to="/pitch/" class="button button-outline">Découvrir le Pitch ↗</RouterLink
-      ><RouterLink to="/hackathon/" class="button button-outline"
-        >Découvrir le Hackathon ↗</RouterLink
-      >
-    </div>
     <form
       class="filter-bar"
       role="search"
@@ -195,6 +204,7 @@ onMounted(() => {
       @change="changePage"
     />
   </section>
+  <section class="container"><SalonPrograms /></section>
   <DetailDialog :open="Boolean(selected)" :title="selected?.title || ''" @close="close"
     ><template v-if="selected"
       ><p v-if="selected.is_demo" class="demo-badge">Dates fictives — démonstration</p>

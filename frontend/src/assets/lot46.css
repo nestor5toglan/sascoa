@@ -1,0 +1,256 @@
+.domain-browser {
+  min-width: 0;
+  margin: 0;
+}
+.domain-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #d9cfcb;
+  border-radius: 8px;
+  color: #30222a;
+  background: #fffdf9;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.domain-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.domain-trigger:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.domain-popup {
+  position: fixed;
+  width: max-content;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dac8cd;
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow: 0 15px 45px #38252b26;
+  overflow: hidden;
+}
+.domain-popup-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #eadcde;
+  padding: 6px;
+}
+.domain-popup button {
+  border: 0;
+  background: none;
+  color: #38252b;
+  font: inherit;
+  cursor: pointer;
+}
+.domain-popup-toolbar button {
+  padding: 8px;
+  font-size: 0.9rem;
+}
+.domain-columns {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  min-height: 0;
+}
+.domain-column {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 280px;
+  min-width: 0;
+  border-right: 1px solid #eadcde;
+  padding: 6px;
+}
+.domain-column:last-child {
+  border-right: 0;
+}
+.domain-column h3 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 8px;
+  margin: 0;
+}
+.domain-column ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+}
+.domain-column li {
+  display: flex;
+  border-radius: 6px;
+}
+.domain-column li:hover,
+.domain-column li:focus-within {
+  background: #f6efed;
+}
+.domain-column button {
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+.domain-column .domain-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.domain-column .chosen {
+  color: #640b25;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.domain-expand {
+  flex: 0 0 38px;
+  font-size: 1.2rem;
+}
+.domain-popup button:focus-visible,
+.domain-trigger:focus-visible {
+  outline: 2px solid #640b25;
+  outline-offset: -2px;
+}
+.directory-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+.contact-fields > .domain-browser {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.directory-subscription-panel {
+  align-items: start;
+}
+.directory-subscription-panel .contact-side .page-artwork {
+  display: none;
+}
+.ad-space {
+  padding: clamp(20px, 3vw, 32px);
+  min-height: 180px;
+  border-radius: 14px;
+  margin-block: 24px;
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+}
+.ad-space small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: white;
+  font-size: 0.7rem;
+}
+.ad-space p {
+  margin: 0;
+  max-width: 50ch;
+}
+.ad-space .ad-main-link {
+  color: #fff;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 700;
+}
+.ad-space .ad-contact-link {
+  color: #fff;
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .domain-column {
+    flex-basis: min(270px, calc(100vw - 40px));
+  }
+  .filter-bar .domain-browser {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .ad-space {
+    min-height: 160px;
+  }
+}
+.sascoa-presentation {
+  margin-block: 28px 44px;
+}
+.presentation-button {
+  width: 100%;
+  border: 1px solid #640b25;
+  border-radius: 14px;
+  padding: 24px 28px;
+  background: #640b25;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+.presentation-button strong {
+  font-size: clamp(20px, 2vw, 27px);
+}
+.presentation-button > span {
+  font-size: 16px;
+}
+.presentation-button:hover {
+  background: #4b071d;
+}
+.presentation-button:focus-visible {
+  outline: 3px solid #bb5677;
+  outline-offset: 4px;
+}
+.presentation-dialog-content {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.presentation-dialog-content p,
+.presentation-dialog-content li {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.presentation-dialog-content h2 {
+  font-size: 23px;
+}
+.presentation-dialog-content h3 {
+  font-size: 20px;
+}
+.presentation-dialog-content h4 {
+  font-size: 18px;
+}
+@media (max-width: 600px) {
+  .presentation-button {
+    flex-direction: column;
+    align-items: start;
+    padding: 22px;
+  }
+}
+
+/* Bloc de contact de la souscription */
+.directory-subscription-panel .contact-side {
+  display: block;
+}
+
+@media (min-width: 801px) {
+  .directory-subscription-panel .contact-side {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+    max-height: calc(100dvh - 144px);
+    overflow-y: auto;
+  }
+}

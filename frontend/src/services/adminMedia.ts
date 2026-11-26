@@ -34,7 +34,7 @@ export async function uploadCompanyLogo(file: File) {
 /** Fichiers éditoriaux publics après rattachement à un contenu publié. */
 export async function uploadEditorialFile(
   file: File,
-  folder: 'events' | 'pages' | 'rich' | 'partners' | 'exhibitors',
+  folder: 'events' | 'pages' | 'rich' | 'partners' | 'exhibitors' | 'ads',
   kind: 'image' | 'pdf',
 ) {
   let type: { mime: string; extension: string }
