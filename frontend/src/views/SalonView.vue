@@ -24,6 +24,8 @@ const remote = useRemote<{ list: PageResult<SalonEvent>; selected: SalonEvent | 
   list: { items: [], count: 0 },
   selected: null,
 })
+// Reactiver lorsque les editions precedentes doivent etre accessibles depuis ce bouton.
+const showArchiveButton = false
 const prereg = useRemote<PreregConfig | null>(null)
 const selected = computed(() => remote.data.value.selected)
 const speakers = computed(() =>
@@ -105,7 +107,7 @@ onMounted(() => {
       </select>
       <button class="button button-outline" :disabled="remote.loading.value">Afficher</button>
     </form>
-    <button v-if="period === 'upcoming'" class="text-link" type="button" @click="showArchives">
+    <button v-if="showArchiveButton && period === 'upcoming'" class="text-link" type="button" @click="showArchives">
       Consulter les éditions du salon
     </button>
     <ResultState
@@ -113,7 +115,9 @@ onMounted(() => {
       :error="remote.error.value"
       :empty="!selected"
       empty-title="Le prochain salon se prépare"
-      empty-text="Le visuel, les dates et le programme seront affichés dès la publication du salon. Vous pouvez aussi consulter les éditions passées."
+      :empty-text="showArchiveButton
+        ? 'Le visuel, les dates et le programme seront affichés dès la publication du salon. Vous pouvez aussi consulter les éditions passées.'
+        : 'Le visuel, les dates et le programme seront affichés dès la publication du salon.'"
       @retry="load"
     />
     <template v-if="selected && !remote.loading.value && !remote.error.value">

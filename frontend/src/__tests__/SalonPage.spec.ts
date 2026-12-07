@@ -81,6 +81,7 @@ describe('Page Salon et navigation lot 43', () => {
     const { wrapper } = await render(SalonView)
     expect(api.getEvents).toHaveBeenCalledWith(1, 'upcoming', '', 9, 'salon')
     expect(wrapper.text()).toContain('Programme test')
+    expect(wrapper.text()).not.toContain('Consulter les éditions du salon')
     const trigger = wrapper.get('button[aria-label^="Agrandir"]')
     await trigger.trigger('click')
     expect(wrapper.get('dialog').element.open).toBe(true)

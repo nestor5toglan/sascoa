@@ -38,13 +38,15 @@ export async function handle(
     // Lecture bornée même en l’absence de Content-Length.
     const reader = request.body?.getReader();
     if (!reader) return reply(400, { error: "Formulaire vide." });
+    const withPhotos = new URL(request.url).searchParams.get("photos") === "1";
+    const maxBody = withPhotos ? 2_900_000 : 64_000;
     const chunks: Uint8Array[] = [];
     let size = 0;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 64000) {
+      if (size > maxBody) {
         await reader.cancel();
         return reply(413, { error: "Formulaire trop volumineux." });
       }
@@ -83,6 +85,31 @@ export async function handle(
     }
     fields.email = fields.email!.toLowerCase();
     if (!fields.full_name || !fields.subject || !fields.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email!)) return reply(400,{error:'Vérifie le nom, l’email, l’objet et le message.'});
+    // Only directory subscriptions may carry private raster images.
+    const photos: { mime_type: string; data: string }[] = [];
+    if (withPhotos || input.photos !== undefined) {
+      if (!withPhotos || fields.subject !== "Souscription à l’annuaire" ||
+          !Array.isArray(input.photos) || input.photos.length < 1 || input.photos.length > 2)
+        return reply(400, { error: "Une ou deux photos sont autorisées pour la souscription uniquement." });
+      for (const photo of input.photos) {
+        if (!photo || typeof photo.data !== "string" || photo.data.length > 1_398_104 ||
+            typeof photo.mime_type !== "string" ||
+            !["image/jpeg", "image/png", "image/webp"].includes(photo.mime_type))
+          return reply(400, { error: "Photo invalide : JPEG, PNG ou WebP, 1 Mo maximum." });
+        let binary: string;
+        try { binary = atob(photo.data); } catch {
+          return reply(400, { error: "Photo illisible." });
+        }
+        // Canonical base64 and file signatures; no SVG or HTML uploads.
+        const valid = binary.length > 0 && binary.length <= 1_048_576 && btoa(binary) === photo.data && (
+          (photo.mime_type === "image/jpeg" && binary.startsWith("\xff\xd8\xff")) ||
+          (photo.mime_type === "image/png" && binary.startsWith("\x89PNG\r\n\x1a\n")) ||
+          (photo.mime_type === "image/webp" && binary.startsWith("RIFF") && binary.slice(8, 12) === "WEBP")
+        );
+        if (!valid) return reply(400, { error: "Format de photo invalide." });
+        photos.push({ mime_type: photo.mime_type, data: photo.data });
+      }
+    }
     if (
       typeof input.token !== "string" ||
       !input.token ||
@@ -114,6 +141,7 @@ export async function handle(
     const canonical = JSON.stringify([
       input.notice_version,
       fields,
+      ...(photos.length ? [photos] : []),
     ]);
     const hash = Array.from(
       new Uint8Array(
@@ -126,7 +154,7 @@ export async function handle(
       .map((x) => x.toString(16).padStart(2, "0"))
       .join("");
     const response = await network(
-      `${env.SUPABASE_URL}/rest/v1/rpc/submit_contact_message`,
+      `${env.SUPABASE_URL}/rest/v1/rpc/${photos.length ? "submit_contact_message_with_photos" : "submit_contact_message"}`,
       {
         method: "POST",
         headers: {
@@ -144,6 +172,7 @@ export async function handle(
           p_organization: fields.organization,
           p_subject: fields.subject,
           p_message: fields.message,
+          ...(photos.length ? { p_photos: photos } : {}),
         }),
         signal: AbortSignal.timeout(10000),
       },
@@ -168,7 +197,7 @@ export async function handle(
       return reply(503, {
         error: "Réponse inattendue. Réessaie avec le même formulaire.",
       });
-    return reply(200, { reference: result.reference });
+    return reply(200, { reference: result.reference, ...(photos.length ? { photo_count: photos.length } : {}) });
   } catch {
     return reply(503, {
       error: "Envoi interrompu. Tes saisies sont conservées. Réessaie.",

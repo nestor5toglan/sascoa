@@ -6,9 +6,12 @@ import { useRemote } from '../../composables/useRemote'
 import * as api from '../../services/exhibitors'
 import { money } from '../../lib/exhibitorValidation'
 import type { StandCategory, ExhibitorFile, ExhibitorPayment } from '../../types/exhibitors'
-import { exhibitStatuses, paymentMethods } from '../../types/exhibitors'
+import { exhibitStatuses, paymentMethods, partnershipLevels } from '../../types/exhibitors'
 import { uploadEditorialFile } from '../../services/adminMedia'
 import MediaImage from '../../components/ui/MediaImage.vue'
+import { getSectors } from '../../services/publicCatalog'
+import { sectorTree } from '../../lib/sectorTree'
+import type { Sector } from '../../types/public'
 const auth = useAuthStore(),
   salons = ref<Awaited<ReturnType<typeof api.exhibitorSalons>>>([]),
   eventId = ref(''),
@@ -32,6 +35,8 @@ const auth = useAuthStore(),
   method = ref('mobile_money'),
   reference = ref(''),
   voidReason = ref('')
+const sectors = useRemote<Sector[]>([])
+const sectorOptions = computed(() => sectorTree(sectors.data.value))
 const results = useRemote<{ items: ExhibitorFile[]; count: number }>({ items: [], count: 0 })
 const dirty = computed(
   () =>
@@ -168,7 +173,7 @@ async function seed() {
 async function openFile(value: ExhibitorFile) {
   if (!confirmDiscard()) return
   clearEditors()
-  file.value = { ...value }
+  file.value = { ...value, partnership_level: value.partnership_level ?? 'Classique', sector_id: value.sector_id ?? null, visual_path: value.visual_path ?? null }
   fileBase.value = JSON.stringify(file.value)
   amount.value = value.quoted_amount
   await action(async () => {
@@ -202,15 +207,15 @@ async function saveFile() {
     message.value = 'Dossier enregistré.'
   })
 }
-async function upload(event: Event) {
+async function upload(event: Event, field: 'logo_path' | 'visual_path' = 'logo_path') {
   const input = event.target as HTMLInputElement,
     image = input.files?.[0]
   input.value = ''
   if (!image || !file.value) return
   await action(async () => {
     const path = await uploadEditorialFile(image, 'exhibitors', 'image')
-    if (file.value) file.value.logo_path = path
-    message.value = 'Logo ajouté. Enregistre le dossier pour le conserver.'
+    if (file.value) file.value[field] = path
+    message.value = 'Image ajoutée. Enregistre le dossier pour la conserver.'
   })
 }
 function paymentClean() {
@@ -279,7 +284,10 @@ const reloadSalons = () =>
   action(async () => {
     salons.value = await api.exhibitorSalons()
   })
-onMounted(reloadSalons)
+onMounted(() => {
+  void reloadSalons()
+  void sectors.run(getSectors)
+})
 </script>
 <template>
   <div>
@@ -450,6 +458,18 @@ onMounted(reloadSalons)
             ><label
               >Numéro attribué<input v-model="file.stand_number" maxlength="40" required /></label
             ><label
+              >Niveau de partenariat<select v-model="file.partnership_level">
+                <option v-for="level in partnershipLevels" :key="level" :value="level">{{ level }}</option>
+              </select></label
+            ><label
+              >Domaine et catégorie<select v-model="file.sector_id" :disabled="sectors.loading.value || Boolean(sectors.error.value)">
+                <option :value="null">Non classé</option>
+                <option v-for="node in sectorOptions" :key="node.id" :value="node.id">{{ node.label }}</option>
+              </select></label
+            ><p v-if="sectors.error.value" class="expo-span" role="alert">
+              Domaines indisponibles. Le classement existant est conservé.
+              <button type="button" class="text-link" @click="sectors.run(getSectors)">Réessayer</button>
+            </p><label
               >Nom destiné au public<input
                 v-model="file.public_name"
                 maxlength="200"
@@ -470,7 +490,7 @@ onMounted(reloadSalons)
               >Logo public (2 Mo maximum)<input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
-                @change="upload"
+                @change="upload($event)"
             /></label>
             <div v-if="file.logo_path" class="expo-card-logo">
               <MediaImage :path="file.logo_path" :alt="file.public_name" contain /><button
@@ -480,6 +500,11 @@ onMounted(reloadSalons)
               >
                 Retirer le logo
               </button>
+            </div>
+            <label>Visuel public (2 Mo maximum)<input type="file" accept="image/png,image/jpeg,image/webp" @change="upload($event, 'visual_path')" /></label>
+            <div v-if="file.visual_path" class="expo-card-logo">
+              <MediaImage :path="file.visual_path" :alt="`Visuel de ${file.public_name}`" contain />
+              <button type="button" class="button button-outline" @click="file.visual_path = null">Retirer le visuel</button>
             </div>
             <label class="prereg-consent expo-span"
               ><input v-model="file.publication_consent" type="checkbox" />Accord de publication

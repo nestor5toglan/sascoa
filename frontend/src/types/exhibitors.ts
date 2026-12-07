@@ -1,3 +1,5 @@
+export const partnershipLevels = ['Premium', 'Platinum', 'Gold', 'Classique'] as const
+export type PartnershipLevel = (typeof partnershipLevels)[number]
 export type StandCategory = {
   id: string
   event_id: string
@@ -22,6 +24,9 @@ export type ExhibitorFile = {
   public_description: string
   public_website: string
   logo_path: string | null
+  partnership_level?: PartnershipLevel
+  sector_id?: string | null
+  visual_path?: string | null
   publication_consent: boolean
   consent_note: string
   consent_recorded_at: string | null
@@ -50,6 +55,9 @@ export type PublicExhibitor = Pick<
   | 'logo_path'
   | 'stand_number'
   | 'is_demo'
+  | 'partnership_level'
+  | 'sector_id'
+  | 'visual_path'
 > & { category_name: string }
 export const exhibitStatuses = {
   pending: 'En attente',

@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/auth'
 import { safeHttpUrl, readableEmail } from '../lib/presentation'
-import type { ContactSettings, ContactMessage } from '../types/contact'
+import type { ContactSettings, ContactMessage, ContactPhoto } from '../types/contact'
 const FIELDS =
   'id,email,phone_primary,phone_secondary,location,website_url,facebook_url,form_enabled,notice,notice_version,updated_at'
 export async function getContactSettings(): Promise<ContactSettings> {
@@ -44,7 +44,7 @@ export async function saveContactSettings(value: ContactSettings) {
 }
 export async function sendContact(value: Record<string, unknown>): Promise<string> {
   const response = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact-message`,
+    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact-message${Array.isArray(value.photos) && value.photos.length ? '?photos=1' : ''}`,
     {
       method: 'POST',
       headers: {
@@ -57,6 +57,8 @@ export async function sendContact(value: Record<string, unknown>): Promise<strin
   )
   const data = await response.json()
   if (!response.ok) throw new Error(data.error || 'Envoi impossible. Réessaie.')
+  if (Array.isArray(value.photos) && value.photos.length && data.photo_count !== value.photos.length)
+    throw new Error('Les photos ne sont pas confirmées par le serveur. Contactez SASCOA avant de réessayer.')
   if (typeof data.reference !== 'string') throw new Error('Réponse inattendue. Réessaie.')
   return data.reference
 }
@@ -86,4 +88,15 @@ export async function reviewContact(value: ContactMessage) {
     p_note: value.internal_note || '',
   })
   if (error) throw error
+}
+
+export async function listContactPhotos(messageId: string): Promise<ContactPhoto[]> {
+  await useAuthStore().requireAdmin()
+  const { data, error } = await supabase
+    .from('contact_message_photos')
+    .select('position,mime_type,data')
+    .eq('message_id', messageId)
+    .order('position')
+  if (error) throw error
+  return (data || []) as ContactPhoto[]
 }

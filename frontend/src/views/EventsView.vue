@@ -17,6 +17,13 @@ import PaginationBar from '../components/ui/PaginationBar.vue'
 import ResultState from '../components/ui/ResultState.vue'
 const route = useRoute()
 const router = useRouter()
+const categoryTitle = computed(() => {
+  const type = route.query.type
+  return typeof type === 'string' &&
+    ['professional_meeting', 'training_seminar', 'forum', 'conference', 'other'].includes(type)
+    ? eventType(type)
+    : ''
+})
 const period = ref<'upcoming' | 'past' | 'all'>('upcoming')
 const appliedPeriod = ref<'upcoming' | 'past' | 'all'>('upcoming')
 const text = ref('')
@@ -121,9 +128,11 @@ onMounted(() => {
 <template>
   <section class="page-intro container internal-hero">
     <div class="internal-hero-copy">
-      <p class="eyebrow">Autres événements</p>
-      <h1>Se retrouver<br />pour <em>aller plus loin</em><span class="title-dot">.</span></h1>
-      <p>
+      <p v-if="!categoryTitle" class="eyebrow">Autres événements</p>
+      <h1 v-if="categoryTitle"><em>{{ categoryTitle }}</em><span class="title-dot">.</span></h1>
+      <h1 v-else>Se retrouver<br />pour <em>aller plus loin</em><span class="title-dot">.</span></h1>
+      <p v-if="categoryTitle">Retrouvez les rendez-vous programmés dans cette catégorie.</p>
+      <p v-else>
         Forums, conférences et rencontres : découvrez les autres rendez-vous du SASCOA. Retrouvez
         également les programmes Pitch et Hackathon.
       </p>
@@ -180,6 +189,7 @@ onMounted(() => {
       :loading="results.loading.value"
       :error="results.error.value"
       :empty="results.data.value.items.length === 0"
+      :hide-empty-symbol="Boolean(categoryTitle || appliedText || appliedPeriod !== 'upcoming')"
       empty-title="Aucun événement pour cette sélection"
       empty-text="Changez la période ou le mot-clé. Les nouveaux rendez-vous seront annoncés ici dès leur publication."
       @retry="load"
@@ -204,7 +214,7 @@ onMounted(() => {
       @change="changePage"
     />
   </section>
-  <section class="container"><SalonPrograms /></section>
+  <section v-if="!categoryTitle" class="container"><SalonPrograms /></section>
   <DetailDialog :open="Boolean(selected)" :title="selected?.title || ''" @close="close"
     ><template v-if="selected"
       ><p v-if="selected.is_demo" class="demo-badge">Dates fictives — démonstration</p>

@@ -33,3 +33,11 @@ export const contactStatuses = {
   resolved: 'Traité',
   archived: 'Archivé',
 } as const
+
+export interface ContactPhotoUpload {
+  mime_type: string
+  data: string
+}
+export interface ContactPhoto extends ContactPhotoUpload {
+  position: number
+}

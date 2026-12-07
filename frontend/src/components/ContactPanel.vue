@@ -10,11 +10,18 @@ import { useRoute } from 'vue-router'
 import { getContactSettings, sendContact } from '../services/contact'
 import { useRemote } from '../composables/useRemote'
 import { safeHttpUrl, phoneLink } from '../lib/presentation'
-import type { ContactSettings } from '../types/contact'
+import type { ContactSettings, ContactPhotoUpload } from '../types/contact'
 import TurnstileChallenge from './TurnstileChallenge.vue'
 const props = defineProps<{ directory?: boolean }>()
 const directorySector = ref(''),
-  website = ref('')
+  website = ref(''),
+  location = ref(''),
+  mapsUrl = ref(''),
+  facebook = ref(''),
+  instagram = ref(''),
+  otherSocial = ref(''),
+  photoFiles = ref<File[]>([]),
+  photoError = ref('')
 const directorySectors = useRemote<Sector[]>([])
 const remote = useRemote<ContactSettings | null>(null),
   busy = ref(false),
@@ -48,6 +55,32 @@ onMounted(() => {
   void load()
   if (props.directory) void directorySectors.run(getSectors)
 })
+const photoTypes = ['image/jpeg', 'image/png', 'image/webp']
+const maxPhotoBytes = 1024 * 1024
+function selectPhotos(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files || [])
+  photoError.value = ''
+  if (files.length > 2 || files.some((file) => !photoTypes.includes(file.type) || file.size === 0 || file.size > maxPhotoBytes)) {
+    photoFiles.value = []
+    input.value = ''
+    photoError.value = 'Choisissez au maximum deux photos JPEG, PNG ou WebP de 1 Mo chacune.'
+    return
+  }
+  photoFiles.value = files
+}
+function encodePhoto(file: File): Promise<ContactPhotoUpload> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('Impossible de lire une photo.'))
+    reader.onload = () => {
+      const data = String(reader.result).split(',')[1]
+      if (!data) return reject(new Error('Photo illisible.'))
+      resolve({ mime_type: file.type, data })
+    }
+    reader.readAsDataURL(file)
+  })
+}
 async function submit() {
   if (!remote.data.value || busy.value) return
   if (!token.value) {
@@ -65,23 +98,41 @@ async function submit() {
     error.value = 'Choisissez une catégorie disponible.'
     return
   }
+  if (props.directory && photoError.value) {
+    error.value = photoError.value
+    return
+  }
+  const links = [website.value, mapsUrl.value, facebook.value, instagram.value, otherSocial.value]
+  if (props.directory && links.some((link) => link.trim() && (link.trim().length > 500 || !safeHttpUrl(link.trim())))) {
+    error.value = 'Vérifiez les liens : utilisez des adresses HTTP ou HTTPS valides.'
+    return
+  }
+  const additionalDetails = [
+    ['Localisation', location.value],
+    ['Google Maps', mapsUrl.value],
+    ['Facebook', facebook.value],
+    ['Instagram', instagram.value],
+    ['Autre réseau social', otherSocial.value],
+  ].filter(([, value]) => value?.trim()).map(([label, value]) => `${label} : ${value?.trim()}`)
   const message = props.directory
-    ? `Demande de souscription à l’annuaire\nDomaines et Catégories : ${directoryLabel}\nSite web : ${website.value || 'Non renseigné'}\n\n${form.message}`
+    ? `Demande de souscription à l’annuaire\nDomaines et Catégories : ${directoryLabel}\nSite web : ${website.value.trim() || 'Non renseigné'}${additionalDetails.length ? '\n' + additionalDetails.join('\n') : ''}\n\n${form.message}`
     : form.message
   if (message.length > 10000) {
     error.value = 'La description est trop longue.'
     return
   }
-  const payload = JSON.stringify({
-    ...form,
-    message,
-    notice_version: remote.data.value.notice_version,
-  })
-  if (lastPayload && payload !== lastPayload) key = crypto.randomUUID()
-  lastPayload = payload
   busy.value = true
   error.value = ''
   try {
+    const photos = props.directory ? await Promise.all(photoFiles.value.map(encodePhoto)) : []
+    const payload = JSON.stringify({
+      ...form,
+      message,
+      notice_version: remote.data.value.notice_version,
+      photos,
+    })
+    if (lastPayload && payload !== lastPayload) key = crypto.randomUUID()
+    lastPayload = payload
     receipt.value = await sendContact({
       ...form,
       subject: props.directory ? 'Souscription à l’annuaire' : form.subject,
@@ -89,9 +140,17 @@ async function submit() {
       submission_key: key,
       notice_version: remote.data.value.notice_version,
       token: token.value,
+      ...(photos.length ? { photos } : {}),
     })
     directorySector.value = ''
     website.value = ''
+    location.value = ''
+    mapsUrl.value = ''
+    facebook.value = ''
+    instagram.value = ''
+    otherSocial.value = ''
+    photoFiles.value = []
+    photoError.value = ''
     Object.assign(form, {
       full_name: '',
       email: '',
@@ -224,7 +283,18 @@ async function submit() {
                   type="url"
                   maxlength="500"
                   placeholder="https://"
-              /></label> </template
+              /></label>
+              <label>Localisation (facultatif)<input v-model="location" maxlength="500" placeholder="Ville, quartier, adresse" /></label>
+              <label>Lien Google Maps (facultatif)<input v-model="mapsUrl" type="url" maxlength="500" placeholder="https://maps.google.com/…" /></label>
+              <label>Facebook (facultatif)<input v-model="facebook" type="url" maxlength="500" placeholder="https://" /></label>
+              <label>Instagram (facultatif)<input v-model="instagram" type="url" maxlength="500" placeholder="https://" /></label>
+              <label>Autre réseau social (facultatif)<input v-model="otherSocial" type="url" maxlength="500" placeholder="https://" /></label>
+              <label>Photos de la structure (facultatif)<input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="selectPhotos" /></label>
+              <div>
+                <p>Deux photos au maximum, JPEG, PNG ou WebP, 1 Mo par photo. Elles seront consultables uniquement par les administrateurs autorisés pour étudier votre demande.</p>
+                <p v-if="photoError" role="alert" class="admin-alert">{{ photoError }}</p>
+              </div>
+            </template
             ><label v-else>Objet *<input v-model="form.subject" maxlength="250" required /></label
             ><label
               >{{ directory ? 'Présentation et services proposés *' : 'Message *'

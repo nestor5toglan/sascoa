@@ -5,6 +5,7 @@ defineProps<{
   empty: boolean
   emptyTitle: string
   emptyText: string
+  hideEmptySymbol?: boolean
 }>()
 defineEmits<{ retry: [] }>()
 </script>
@@ -19,7 +20,7 @@ defineEmits<{ retry: [] }>()
     <button type="button" class="button button-outline" @click="$emit('retry')">Réessayer</button>
   </div>
   <div v-else-if="empty" class="state-box">
-    <span class="empty-symbol" aria-hidden="true">↗</span>
+    <span v-if="!hideEmptySymbol" class="empty-symbol" aria-hidden="true">↗</span>
     <h3>{{ emptyTitle }}</h3>
     <p>{{ emptyText }}</p>
     <slot />

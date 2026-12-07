@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { listContactMessages, reviewContact } from '../../services/contact'
+import { listContactMessages, listContactPhotos, reviewContact } from '../../services/contact'
 import { contactStatuses } from '../../types/contact'
-import type { ContactMessage } from '../../types/contact'
+import type { ContactMessage, ContactPhoto } from '../../types/contact'
 import { useRemote } from '../../composables/useRemote'
 import { useUnsavedChanges } from '../../composables/useUnsavedChanges'
 import { useAuthStore } from '../../stores/auth'
@@ -18,6 +18,14 @@ const auth = useAuthStore(),
   baseline = ref('null'),
   busy = ref(false),
   notice = ref('')
+const photos = useRemote<ContactPhoto[]>([])
+const photoMessageId = ref('')
+function loadPhotos() {
+  if (!selected.value) return
+  const id = selected.value.id
+  photoMessageId.value = id
+  void photos.run(() => listContactPhotos(id))
+}
 const dirty = computed(() => JSON.stringify(selected.value) !== baseline.value)
 const { confirmDiscard } = useUnsavedChanges(dirty, busy)
 const pages = computed(() => Math.max(1, Math.ceil(remote.data.value.count / 10)))
@@ -35,6 +43,7 @@ function paginate(value: number) {
 }
 function open(value: ContactMessage) {
   if (!confirmDiscard()) return
+  photoMessageId.value = ''
   selected.value = { ...value }
   baseline.value = JSON.stringify(selected.value)
   notice.value = ''
@@ -163,6 +172,21 @@ onMounted(load)
           <dd>{{ selected.notice }}</dd>
         </div>
       </dl>
+      <div v-if="selected.subject === 'Souscription à l’annuaire'">
+        <h3>Photos transmises</h3>
+        <button type="button" class="button button-outline" :disabled="photos.loading.value" @click="loadPhotos">Afficher les photos</button>
+        <template v-if="photoMessageId === selected.id">
+          <p v-if="photos.loading.value" role="status">Chargement des photos…</p>
+          <p v-else-if="photos.error.value" role="alert">{{ photos.error.value }}</p>
+          <template v-else>
+            <p v-if="!photos.data.value.length">Aucune photo transmise.</p>
+            <div v-for="photo in photos.data.value" :key="photo.position">
+              <img :src="`data:${photo.mime_type};base64,${photo.data}`" :alt="`Photo ${photo.position} de la structure`" width="300" style="max-width: 100%; height: auto" />
+              <p><a class="text-link" :href="`data:${photo.mime_type};base64,${photo.data}`" :download="`photo-${photo.position}.${photo.mime_type.split('/')[1]}`">Télécharger la photo {{ photo.position }}</a></p>
+            </div>
+          </template>
+        </template>
+      </div>
       <form class="admin-form" @submit.prevent="save">
         <fieldset class="admin-fields" :disabled="busy || auth.busy">
           <div class="field">

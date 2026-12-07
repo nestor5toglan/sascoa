@@ -121,3 +121,42 @@ describe('Collecte serveur des messages de contact', () => {
     expect((await handle(request(), env, network)).status).toBe(429)
   })
 })
+
+
+describe('Photos privées de souscription', () => {
+  const photo = { mime_type: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2sAAAAASUVORK5CYII=' }
+  const directory = { ...payload, subject: 'Souscription à l’annuaire', photos: [photo] }
+  const photoRequest = (data: unknown) => new Request('http://localhost/functions/v1/contact-message?photos=1', {
+    method: 'POST', headers: { origin: 'http://localhost:5173', 'content-type': 'application/json' }, body: JSON.stringify(data),
+  })
+  it('transmet deux images par le RPC privé, avec une confirmation explicite', async () => {
+    const network = ok()
+    const response = await handle(photoRequest({ ...directory, photos: [photo, photo] }), env, network)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ reference: 'PRE-DEMO', photo_count: 2 })
+    expect(network.mock.calls[1]![0]).toContain('/rpc/submit_contact_message_with_photos')
+    expect(JSON.parse(network.mock.calls[1]![1].body).p_photos).toEqual([photo, photo])
+  })
+  it.each([
+    { ...directory, subject: 'Contact' },
+    { ...directory, photos: [photo, photo, photo] },
+    { ...directory, photos: [{ ...photo, mime_type: 'image/svg+xml' }] },
+    { ...directory, photos: [{ ...photo, data: btoa('not an image') }] },
+    { ...directory, photos: [{ ...photo, data: 'x'.repeat(1398108) }] },
+  ])('refuse les images interdites, trop nombreuses ou trop lourdes', async (input) => {
+    const network = ok()
+    expect((await handle(photoRequest(input), env, network)).status).toBe(400)
+    expect(network).not.toHaveBeenCalled()
+  })
+  it('ne permet pas de contourner la protection des formulaires ordinaires', async () => {
+    const network = ok()
+    expect((await handle(request(directory), env, network)).status).toBe(400)
+    expect(network).not.toHaveBeenCalled()
+  })
+  it('lie les photos à la clef idempotente via le hash', async () => {
+    const first = ok(), second = ok()
+    await handle(photoRequest(directory), env, first)
+    await handle(photoRequest({ ...directory, photos: [photo, photo] }), env, second)
+    expect(JSON.parse(first.mock.calls[1]![1].body).p_hash).not.toBe(JSON.parse(second.mock.calls[1]![1].body).p_hash)
+  })
+})

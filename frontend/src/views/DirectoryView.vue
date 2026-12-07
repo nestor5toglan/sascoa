@@ -54,11 +54,10 @@ onMounted(() => {
 <template>
   <section class="page-intro container internal-hero">
     <div class="internal-hero-copy">
-      <p class="eyebrow">L’annuaire SASCOA</p>
-      <h1>Les bons acteurs<br /><em>à portée de rencontre</em><span class="title-dot">.</span></h1>
+      <h1>Annuaire<span class="title-dot">.</span></h1>
       <p>
-        Parcourez les entreprises et structures publiques, explorez leurs expertises et trouvez un
-        service qui répond à votre besoin.
+        Les bons acteurs à portée de rencontre. Parcourez les entreprises et structures publiques,
+        explorez leurs expertises et trouvez un service qui répond à votre besoin.
       </p>
     </div>
     <PageArtwork variant="annuaire" />
@@ -113,6 +112,7 @@ onMounted(() => {
       :loading="results.loading.value"
       :error="results.error.value"
       :empty="results.data.value.items.length === 0"
+      :hide-empty-symbol="hasFilter"
       :empty-title="hasFilter ? 'Aucun résultat pour cette recherche' : 'L’annuaire se prépare'"
       :empty-text="
         hasFilter

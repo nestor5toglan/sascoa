@@ -26,6 +26,10 @@ vi.mock('../stores/auth', () => ({
 vi.mock('../lib/supabase', () => ({
   supabase: { storage: { from: () => ({ createSignedUrl: async () => ({ data: null }) }) } },
 }))
+vi.mock('../services/publicCatalog', () => ({ getSectors: async () => [
+  { id: 'domain', name: 'Numérique', slug: 'numerique', parent_id: null },
+  { id: 'child', name: 'Logiciels', slug: 'logiciels', parent_id: 'domain' },
+] }))
 vi.mock('../services/exhibitors', () => ({
   exhibitorSalons: async () => [{ id: 'salon', title: 'Salon fictif', is_demo: true }],
   standCategories: async () => [category],
@@ -91,6 +95,7 @@ vi.mock('../services/exhibitors', () => ({
 }))
 import AdminExhibitors from '../views/admin/AdminExhibitors.vue'
 import SalonExhibitors from '../components/SalonExhibitors.vue'
+import DomainBrowser from '../components/DomainBrowser.vue'
 const byLabel = (w: any, text: string) => {
   const label = w.findAll('label').find((l: any) => l.text().startsWith(text))
   if (!label) throw new Error('Label absent : ' + text)
@@ -152,6 +157,8 @@ describe('Parcours exposants dans l’interface', () => {
       'TEST-ONLY',
     )
     expect(w.find('option[value="admitted"]').attributes()).not.toHaveProperty('disabled')
+    await byLabel(w, 'Niveau de partenariat').setValue('Premium')
+    await byLabel(w, 'Domaine et catégorie').setValue('child')
     await byLabel(w, 'Admission').setValue('admitted')
     await byLabel(w, 'Accord de publication').setValue(true)
     await byLabel(w, 'Source et date').setValue('Accord fictif le 01/01/2026')
@@ -162,7 +169,7 @@ describe('Parcours exposants dans l’interface', () => {
       .trigger('submit')
     await flushPromises()
     expect(state.save).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'admitted', is_public: true, publication_consent: true }),
+      expect.objectContaining({ status: 'admitted', is_public: true, publication_consent: true, partnership_level: 'Premium', sector_id: 'child' }),
     )
     w.unmount()
   })
@@ -198,4 +205,32 @@ describe('Parcours exposants dans l’interface', () => {
     expect(w.find('a').exists()).toBe(false)
     w.unmount()
   })
+  it('classe les niveaux, conserve le hall complet et filtre par stand, nom ou domaine', async () => {
+    const row = { public_description: '', public_website: '', logo_path: null, category_name: 'Standard', is_demo: false }
+    state.publicRows = [
+      { ...row, id: 'a', public_name: 'Alpha', stand_number: 'A-01', partnership_level: 'Premium', sector_id: 'child' },
+      { ...row, id: 'b', public_name: 'Beta', stand_number: 'B-02', partnership_level: 'Platinum' },
+      { ...row, id: 'c', public_name: 'Gamma', stand_number: 'C-03', partnership_level: 'Gold' },
+      { ...row, id: 'd', public_name: 'Delta', stand_number: 'D-04', partnership_level: 'Classique' },
+    ]
+    const w = mount(SalonExhibitors, { props: { eventId: 'salon' } })
+    await flushPromises()
+    expect(w.findAll('h3').map(x => x.text())).toEqual([
+      'Les exposants du salon', 'Premium', 'Platinum', 'Gold', 'Classique · Hall d’exposition',
+    ])
+    expect(w.findAll('.expo-public-card')).toHaveLength(7)
+    await w.get('#exhibitor-search').setValue('b-02')
+    expect(w.findAll('.expo-public-card')).toHaveLength(2)
+    expect(w.text()).not.toContain('Alpha')
+    await w.get('#exhibitor-search').setValue('delta')
+    expect(w.findAll('.expo-public-card')).toHaveLength(1)
+    await w.get('#exhibitor-search').setValue('')
+    w.getComponent(DomainBrowser).vm.$emit('update:modelValue', 'domain')
+    await flushPromises()
+    expect(w.findAll('.expo-public-card')).toHaveLength(2)
+    expect(w.text()).toContain('Numérique › Logiciels')
+    expect(w.text()).not.toContain('Beta')
+    w.unmount()
+  })
+
 })

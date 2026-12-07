@@ -100,6 +100,10 @@ describe('Exposants : règles financières et publication', () => {
     expect(payload).not.toHaveProperty('confirmed_by')
     expect(payload).not.toHaveProperty('request_id')
     expect(payload.p_version).toBe('version')
+    expect(mock.rpc.mock.calls[0]![0]).toBe('expo_save_file_v2')
+    expect(payload.p_level).toBe('Classique')
+    expect(payload.p_sector).toBeNull()
+    expect(payload.p_visual).toBeNull()
   })
   it('bloque si le rôle admin est refusé', async () => {
     mock.requireAdmin.mockRejectedValue(new Error('Interdit'))

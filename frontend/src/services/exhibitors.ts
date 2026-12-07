@@ -116,7 +116,7 @@ export const createExhibitorFile = (
 export async function saveExhibitorFile(value: ExhibitorFile) {
   const invalid = validateExhibitor(value)
   if (invalid) throw new Error(invalid)
-  return rpc<ExhibitorFile>('expo_save_file', {
+  return rpc<ExhibitorFile>('expo_save_file_v2', {
     p_id: value.id,
     p_version: value.updated_at,
     p_category: value.category_id,
@@ -129,6 +129,9 @@ export async function saveExhibitorFile(value: ExhibitorFile) {
     p_consent_note: value.consent_note,
     p_status: value.status,
     p_public: value.is_public,
+    p_level: value.partnership_level ?? 'Classique',
+    p_sector: value.sector_id || null,
+    p_visual: value.visual_path || null,
   })
 }
 export async function exhibitorPayments(file: string) {
@@ -171,7 +174,7 @@ export async function publicExhibitors(event: string) {
   const all: PublicExhibitor[] = []
   for (let n = 0; ; n += 200) {
     const { data, error } = await supabase
-      .rpc('get_salon_exhibitors', { p_event: event })
+      .rpc('get_salon_exhibitors_v2', { p_event: event })
       .range(n, n + 199)
     if (error) throw error
     all.push(...(data || []))
